@@ -1,4 +1,4 @@
-# CCP v9 — Complex-Cursor Paradigm: fixed-point Falcon signing datapath
+# CCP v10 — Complex-Cursor Paradigm: fixed-point Falcon signing datapath
 
 RTL, bit-accurate Python models, simulation vectors and synthesis scripts that accompany the paper
 *The Complex-Cursor Paradigm in Lattice-Based Signatures* (v9).
@@ -7,7 +7,7 @@ RTL, bit-accurate Python models, simulation vectors and synthesis scripts that a
 
 | Folder | Content |
 |---|---|
-| `RTL/` | Verilog sources. Signing top: `falcon_sign.v`; `fft_core.v`, `ffsampling.v`, `ffs_cursor.v`, `samplerz.v` (with the `rej` correction of the acceptance test), `fxp_butterfly_k.v`, `fxp_butterfly_ki.v` (bidirectional), `sha3_unit.v` + `keccak_round.v` (one shared SHAKE-256), `sig_post2.v`. `fxp_butterfly.v` (reference, 3 ranks) and `fxp_butterfly_p.v` (4-mult. pipelined) are the ablation variants of the paper; the signing top does not use them. |
+| `rtl/` | Verilog sources. Signing top: `falcon_sign.v`; `fft_core.v`, `ffsampling.v`, `ffs_cursor.v`, `samplerz.v` (with the `rej` correction of the acceptance test), `fxp_butterfly_k.v`, `fxp_butterfly_ki.v` (bidirectional), `sha3_unit.v` + `keccak_round.v` (one shared SHAKE-256), `sig_post2.v`. `fxp_butterfly.v` (reference, 3 ranks) and `fxp_butterfly_p.v` (4-mult. pipelined) are the ablation variants of the paper; the signing top does not use them. |
 | `model/` | `ccp_sign_model.py` (integer SamplerZ, FFT, ffSampling, key generation, hash-to-point, compression, verifier), `hw_model.py` (bit-exact model of the full signer RTL), `mkvec.py` (writes simulation vectors), `gen_key512.py`, `keys/*.pkl` (n = 16, 64, 512 ×5, 1024 ×2). |
 | `sim/` | `tb_sign.v` + `run_sign.sh` (end-to-end signing, Icarus Verilog), `verify_ref.py` (PQClean verification), `pq_many.py` (many signatures checked by PQClean), `sha3/` (SHAKE-256 unit vs `hashlib`), `ffs/` (ffSampling regression: `gen_ffs.py`, `tb_ffsampling.v`, `data/`), `vectors/` (`v16`, `v64`, `v512`, `w512_2`, `w512_3`, `t16_*`). |
 | `syn/` | `run_yosys.sh` (Xilinx 7-series and ECP5), twiddle ROM `gmc.hex`. |
