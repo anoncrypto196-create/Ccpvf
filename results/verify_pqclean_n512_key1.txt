@@ -1,0 +1,2 @@
+pk bytes 897 sig bytes 666 PQClean verify: True
+tampered signature rejected: True
