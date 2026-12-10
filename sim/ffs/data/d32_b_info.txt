@@ -1,0 +1,1 @@
+LOGN=5 seed=43 eps=0.36 words=96 samples=64 iters=96 ovf=0 smin=1.3252 smax=1.7800 maxl=1.2088
