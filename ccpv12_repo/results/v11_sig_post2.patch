@@ -1,0 +1,50 @@
+--- /home/claude/sig_post2_orig.v	2026-12-18 15:27:06.195665341 +0000
++++ RTL/sig_post2.v	2026-12-18 15:33:17.013432430 +0000
+@@ -2,6 +2,9 @@
+ // One value per accepted input cycle (in_valid & in_ready).  Two passes per attempt, mode static during a pass:
+ //   mode 0: s2 (coefficients 0..n-1 in order): range check |s2| <= 2047, Falcon compression (sign, 7 low bits, unary high part), norm
+ //   mode 1: s1 (any order): norm only
++// Timing hardening: the drain of the bit buffer takes exactly DRN = 4 cycles per coefficient (3 byte slots + 1 exit slot), whatever the
++// value, so that the duration of a pass does not depend on the coefficients of s2, including those of rejected attempts (never published).
++// The bit buffer holds < 8 bits before a coefficient and a code word has at most 24 bits, hence at most 3 bytes leave per coefficient.
+ // s_raw = Q.(42-SC) fixed-point word of the iFFT; integer value = (s_raw + 2^(SH-1)) >>> SH, SH = 42 - SC.
+ // pass_done pulses at the end of each pass (in_last accepted and, for mode 0, the last byte flushed).
+ // After the s1 pass: norm_ok = (sum of both squared norms <= beta2) and no |value| >= 2^14; comp_ok = no range / length violation.
+@@ -42,16 +45,17 @@
+ 
+     reg [47:0] buf_r;  reg [6:0] bl;  reg [15:0] cnt;  reg [47:0] acc;
+     reg big_seen, comp_bad, pend_last;
++    reg [1:0] dc;                                           // drain slot counter (fixed latency)
+     wire [47:0] buf_n = (buf_r << cl) | {24'd0, cw};
+ 
+     always @(posedge clk or negedge rst_n) begin
+         if (!rst_n) begin
+             fsm <= S_IN; ob_valid <= 0; ob_data <= 0; ob_idx <= 0; pass_done <= 0; norm_ok <= 0; comp_ok <= 0;
+-            buf_r <= 0; bl <= 0; cnt <= 0; acc <= 0; big_seen <= 0; comp_bad <= 0; pend_last <= 0;
++            buf_r <= 0; bl <= 0; cnt <= 0; acc <= 0; big_seen <= 0; comp_bad <= 0; pend_last <= 0; dc <= 0;
+         end else begin
+             ob_valid <= 0; pass_done <= 0;
+             if (clear) begin
+-                fsm <= S_IN; buf_r <= 0; bl <= 0; cnt <= 0; acc <= 0; big_seen <= 0; comp_bad <= 0; pend_last <= 0;
++                fsm <= S_IN; buf_r <= 0; bl <= 0; cnt <= 0; acc <= 0; big_seen <= 0; comp_bad <= 0; pend_last <= 0; dc <= 0;
+             end else case (fsm)
+                 S_IN: if (in_valid) begin
+                     acc      <= acc + {16'd0, sq};
+@@ -65,11 +69,15 @@
+                     end else if (in_last) fsm <= S_FIN;
+                 end
+                 S_DR: begin
+-                    if (bl >= 7'd8) begin
++                    dc <= dc + 2'd1;
++                    if (dc == 2'd3) begin                           // exit slot: always taken after exactly 4 cycles
++                        dc  <= 2'd0;
++                        fsm <= pend_last ? S_FL : S_IN;
++                    end else if (bl >= 7'd8) begin                  // byte slot (idle when nothing to emit)
+                         if (cnt < nbytes_max) begin ob_valid <= 1; ob_data <= buf_r[bl-7'd8 +: 8]; ob_idx <= cnt; end
+                         else comp_bad <= 1;
+                         cnt <= cnt + 16'd1; bl <= bl - 7'd8;
+-                    end else fsm <= pend_last ? S_FL : S_IN;
++                    end
+                 end
+                 S_FL: begin                                         // flush the last partial byte, zero-padded on the right
+                     if (bl != 0) begin

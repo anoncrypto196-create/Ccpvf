@@ -1,0 +1,4 @@
+Welch t-test fixed-vs-random seed, per cycle after load; threshold |t|>4.5.  max|t| over cycles (cycle of the max):
+UNMASKED  hw0=   4.6@0 hw1=   0.0@-1 hd0=   4.2@2 hd1=   0.0@-1 hx=   4.6@0  runs 68  cycles/run 25
+OLD       hw0=   2.5@20 hw1=   1.7@46 hd0=   2.5@4 hd1=   1.7@34 hx=   6.6@0  runs 120  cycles/run 49
+NEW       hw0=   2.2@38 hw1=   3.1@46 hd0=   1.5@10 hd1=   2.8@10 hx=   0.8@48  runs 120  cycles/run 49

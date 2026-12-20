@@ -1,0 +1,1 @@
+n=64 msglen=41 siglen=145 attempts=1 ovf=0 ok=1 beta2=3979867 ncomp=104

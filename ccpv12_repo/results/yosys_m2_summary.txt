@@ -1,0 +1,6 @@
+Yosys 0.33, falcon_sign (n=512, loop sampler CT=0), sha3_unit_m2 + keccak_round_m + keccak_lin + mask_src instead of sha3_unit + keccak_round.
+Xilinx 7-series (synth_xilinx -family xc7), 3m45 :  LUT 50415 (v11 unmasked: 28710)  FF 21766 (about 11900)  DSP48E1 114  RAMB18 42  RAMB36 20  CARRY4 1572
+ECP5 (synth_ecp5), staged (begin:map_luts 2m52, then map_luts:json 2m12, a single call exceeds 300 s here) :
+   LUT4 82016 (57525)  TRELLIS_FF 29770 (19911)  MULT18X18D 115  DP16KD 90  CCU2C 4734  L6MUX21 9412  PFUMX 20231  cells 146368 (109812)
+ECP5-85k has about 83600 LUT4 -> about 98 % of the LUT4. Synthesis estimates only: no place-and-route, no fmax; keep attributes not checked.
+Reproduce: syn/run_yosys_m2.sh falcon_sign m2 x7 ; for ECP5 use staged runs: synth_ecp5 -run begin:map_luts + write_rtlil, then read_rtlil + synth_ecp5 -run map_luts:json.

@@ -1,0 +1,1224 @@
+\documentclass[journal=tches,submission]{iacrtrans}
+\usepackage{graphicx} % Required for inserting images
+\usepackage{lipsum}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath, amssymb, amsfonts}
+\usepackage{booktabs}
+\usepackage{hyperref}
+\usepackage{url}
+\usepackage{xcolor}
+\usepackage{mathtools}
+
+\definecolor{codebg}{rgb}{0.95,0.95,0.95}
+\definecolor{codeframe}{rgb}{0.8,0.8,0.8}
+\definecolor{codeblue}{rgb}{0.1,0.1,0.7}
+\definecolor{codegreen}{rgb}{0,0.5,0}
+\definecolor{codered}{rgb}{0.6,0,0}
+\definecolor{codegray}{rgb}{0.5,0.5,0.5}
+
+% Repository URL (GitHub).
+\newcommand{\repourl}{\url{https://github.com/anoncrypto196-create/Ccpvf}}
+\newcommand{\repofile}[1]{\texttt{RTL/#1}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\R}{\mathbb{R}}
+
+\title{The Complex-Cursor Paradigm in Lattice-Based Signatures}
+\author{Anon22 Crypto}
+\date{December 2026}
+
+\begin{document}
+
+\maketitle
+
+\keywords{Falcon \and Post-Quantum Cryptography \and NTRU Lattices \and Hardware Security \and Complex Domain \and Fixed-Point Arithmetic \and FPGA.}
+\begin{abstract}
+This paper studies how the Falcon signature scheme can be organised around the Gaussian integers $\Z[i]$ for hardware
+implementation, and presents a verified fixed-point datapath for its signing procedure.
+Our first result is a security analysis. The natural ring $\Z[i][x]/(x^{n/2}+1)$ is \emph{not} a safe replacement for
+$\Z[x]/(x^n+1)$: it splits into two components of Falcon-$(n/2)$ type, so equal real dimension does not imply equal security.
+The \emph{twisted} ring $\Z[i][y]/(y^{n/2}-i)$, in contrast, is isomorphic to Falcon's ring and has exactly its security.
+It gives a $\Z[i]$-native representation with $n/2$ complex coefficients, which makes explicit that both storage and
+computation can be halved per FFT stage relative to the FFT as described in the Falcon specification ($1024$ instead of $2304$
+butterflies for $n=512$); it coincides with, and does not improve on, the optimised FFT of the Falcon reference implementation.
+The hardware contribution consists of (i) a fixed-point complex butterfly with explicit number formats, (ii) a complete forward and inverse FFT core issuing one butterfly per cycle
+(RAM banks, twiddle ROM and sequencer), verified bit-exactly against a software model for $n=512$ and $n=1024$, with an ablation on the
+representation ($n/2$ versus $n$ complex points) and on the word width, logic-synthesis counts and a place-and-route on a named FPGA
+(Lattice ECP5-85F), (iii) a stack-free finite-state cursor that implements the traversal order of \texttt{ffSampling}, and (iv) a fixed-point \texttt{SamplerZ}
+(CDT base sampler, polynomial Bernoulli test, one shared multiplier) whose RTL is bit-exact against an integer model, whose output distribution is computed exactly
+(statistical distance $\le 2^{-58}$ to the ideal discrete Gaussian on the tested grid) and which takes a fixed $60$ cycles per rejection iteration.
+Its R\'enyi divergence to the ideal Gaussian, computed exactly, is excellent for $\sigma'\ge 1.40$ but not for the smaller leaf values that $16$--$26\,\%$ of the leaves of real keys take: the saturated shift of the acceptance test puts a spurious mass $\approx 2^{-121}$ in the tails, invisible in statistical distance, and the R\'enyi argument then guarantees only $\lambda-32$ to $\lambda-35$ bits ($n=512$) with a saturating test; rejecting the candidate when the shift exceeds $63$, as the RTL does, removes the defect (loss $<0.6$ bit); the RTL was simulated (Icarus Verilog) on $3072$ golden vectors of the model and reproduces them exactly.
+(v) a complete \texttt{ffSampling} module that connects the cursor, the sampler and one bidirectional butterfly (split, merge and combination), bit-exact against a fixed-point model for $n=16$, $32$ and $512$, and whose output has the expected norm on a synthetic tree.
+(vi) a complete signing flow around the \texttt{ffSampling} module, executed bit-exactly by a Python model of the datapath
+(hash to point, centred target, \texttt{ffSampling}, signature computation by the same butterfly, norm test, compression) on
+real Falcon keys: the signatures of the model are accepted by the Falcon verification of PQClean ($100/100$ for $n=512$ on $5$ keys, $20/20$ for $n=1024$ on $2$ keys).
+The model shows two range constraints: the tree format must be wider than $Q_{2.62}$ for real keys (max $|\ell_{10}|$ up to 24), and the unreduced hash target reaches the limit of $Q_{22.42}$.
+(vii) a complete signer in RTL: a top-level controller, one shared SHAKE-256 engine (hash to point, nonce and a counter-mode generator for \texttt{SamplerZ}),
+the signature post-processing (rounding, norm test, compression) and the $Q_{6.58}$ tree format.
+Simulated end to end (Icarus Verilog) on a real Falcon-512 key, the RTL produces a $666$-byte signature identical to the model and accepted by the PQClean Falcon-padded-512 verification,
+in $277\,827$ cycles, of which $92\,\%$ are the \texttt{ffSampling}.
+Logic synthesis of the whole signer gives about $28.7$k LUT, $114$ DSP48E1 and $62$ block RAMs on 7-series (Yosys); place-and-route on the ECP5-85F gives only a post-placement estimate of $21.5$~MHz ($81\,\%$ of the logic cells), the routing not having been completed.
+The design uses two butterflies and one sequential sampler; the hash/PRNG engine is not a ChaCha20 and the key generation and the random seed are outside the design.
+Version~11 adds a timing hardening of the signer: the data-dependent drain of the compression block, which made the duration of a pass depend on the coefficients of $s_2$ (including those of rejected attempts), is replaced by a fixed-latency drain; a unit test shows a constant pass duration ($322$ cycles instead of $202$--$271$) and identical output, and the end-to-end signatures remain identical to the model ($n=16$, $n=16$ with retry, $n=64$).
+Version~11 also replaces the SHAKE-256 engine, which absorbs the secret seed, by a first-order masked one (two shares, domain-oriented chi), functionally verified against \texttt{hashlib} and by identical signatures for $n=16$ and $n=64$; its mask source is a placeholder and no leakage evaluation was done. Version~11 finally provides a constant-iteration variant of SamplerZ (always $64$ iterations per sample, first accepted candidate kept, a failure flag with probability about $2^{-79}$ per call): with it, every phase of the $n=512$ signer except the hash to point and the zero fill, which depend on public data only, takes the same number of cycles on five keys and three message lengths ($4\,103\,089$ cycles in total for a $100$-byte message, $14.8\times$ the loop sampler), and the six signatures are identical to the model and accepted by PQClean. Version~12 integrates the hardened masked SHAKE-256 engine \texttt{sha3\_unit\_m2.v} in \texttt{falcon\_sign}: the seed now enters the signer as two Boolean shares and the clear seed exists neither in the signer nor in the engine, the recombination of the shares is gated before the XOR, and only the outgoing bytes are recombined. With this engine and the constant-iteration sampler, the $n=512$ signer was re-simulated (Verilator~5.020) on the same six runs: the signatures are identical to the model, accepted by PQClean, and the cycle counts are identical to those of version~11 ($4\,102\,838$ to $4\,103\,530$ cycles; $278\,628$, $274\,360$ and $278\,122$ cycles with the loop sampler). The shares of the seed are produced by the test bench, the mask source is still a placeholder, the sampler is not masked, no leakage evaluation on hardware was done, and the synthesis of the masked engine increases the LUT count by $76\%$ on Xilinx 7-series and $43\%$ on ECP5. Beyond these points, power, electromagnetic and other side-channel behaviour (sampler, key products: unmasked), a Xilinx implementation and $n=1024$ in RTL are not covered and are stated as such.
+\end{abstract}
+
+\section{Introduction}
+
+The selection of the Falcon signature scheme by NIST for post-quantum standardization~\cite{falcon_spec} marks a shift toward
+lattice-based primitives offering both short signatures and high verification speed. However, Falcon's reliance on the
+Gentry-Peikert-Vaikuntanathan (GPV) framework~\cite{gpv08} and its implementation over NTRU lattices~\cite{ntru98} present
+significant hurdles for resource-constrained hardware, such as Field Programmable Gate Arrays (FPGAs) and smart cards.
+
+\subsection{Falcon Foundations: NTRU and FFT}
+Falcon is defined over the cyclotomic ring $\mathcal{R} = \Z[x] / (x^n + 1)$, where $n$ is a power of two (typically $512$ or $1024$).
+The polynomial $x^n+1$ is irreducible over $\Q$, and it splits completely modulo $q=12289$ (since $2n \mid q-1$), which makes the
+number-theoretic transform modulo $q$ and the FFT over the ring efficient~\cite{prest_thesis, ff_sampling}. Unlike $x^n-1$, which has the
+trivial factor $x-1$ and splits over $\Q$, the ring $\Z[x]/(x^n+1)$ is an order in a field, and this is what the security of Falcon relies on
+(Section~\ref{sec:sec}).
+
+\subsection{The Embedded Challenge: Volume and Precision}
+While Falcon is computationally efficient on general-purpose CPUs, it is notoriously ``voluminous'' for embedded systems. The primary bottlenecks are two-fold:
+\begin{enumerate}
+    \item \textbf{Memory Footprint:} Storing the private key in its tree-based LDL* decomposition requires significant BRAM (Block RAM) resources on FPGAs, often exceeding the capacity of low-power devices.
+    \item \textbf{Numerical Complexity:} The fast Fourier sampler relies on double-precision floating-point arithmetic to preserve the statistical distribution of signatures. Implementing it on smart cards without dedicated FPUs leads to prohibitive latency and power consumption when the floating-point unit is emulated, and constant-time behaviour of hardware floating-point division is not guaranteed on all processors.
+\end{enumerate}
+Braga et al.~\cite{braga} have recently given a complete fixed-point treatment of Falcon signing, with boundedness proofs and an empirical
+precision analysis. We adopt their terminology (Type~1/Type~2 fixed point, $m$-budgets) and do not claim to replace their analysis.
+
+\subsection{Contributions and Paper Organization}
+This paper makes the following contributions.
+\begin{enumerate}
+    \item \textbf{A security analysis of $\Z[i]$ instantiations} (Section~\ref{sec:sec}): the ring $\Z[i][x]/(x^{n/2}+1)$ splits as a product of two copies of $\Z[x]/(x^{n/2}+1)$ and key recovery reduces to two Falcon-$(n/2)$ instances; the twisted ring $\Z[i][y]/(y^{n/2}-i)$ is isomorphic to Falcon's ring.
+    \item \textbf{A $\Z[i]$-native representation of Falcon and an accurate FFT cost analysis} (Section~\ref{sec:alg}), distinguishing the FFT as described in the specification from the optimised reference implementation.
+    \item \textbf{A fixed-point complex butterfly, a stack-free tree cursor and a complete FFT core} with simulated RTL (Section~\ref{sec:hardware}).
+    \item \textbf{A fixed-point \texttt{SamplerZ}} (Sections~\ref{sec:sampler} and~\ref{sec:samplerz-eval}): an integer model and a sequential RTL, verified bit-exactly, with an exact computation of the output distribution, a $\chi^2$ test, an exact R\'enyi-divergence analysis that exposes a tail defect of the acceptance test for $\sigma'<1.391$ (Section~\ref{sec:renyi}), cycle counts, logic synthesis and place-and-route.
+    \item \textbf{A complete \texttt{ffSampling} module} (Sections~\ref{sec:ffs} and~\ref{sec:ffs-eval}): the three vector operations of the algorithm executed by one bidirectional butterfly, the cursor, the sampler and the working memories; bit-exact against a fixed-point model and statistically validated on a synthetic tree.
+    \item \textbf{Measurements} (Section~\ref{sec:eval}): bit-exact verification of the core, cycle counts, an ablation on the representation and on the word width, logic-synthesis counts and place-and-route on a Lattice ECP5-85F, and a comparison with published FFT cores.
+    \item \textbf{A complete signing flow} (Section~\ref{sec:sign}): a bit-accurate model of the whole datapath on real Falcon keys, verified with the PQClean Falcon verification, which fixes the tree format ($Q_{6.58}$) and the target range (centred hash).
+    \item \textbf{A complete signer in RTL} (Section~\ref{sec:top}): top-level controller, shared SHAKE-256 engine, post-processing; simulated end to end on a real Falcon-512 key (signature identical to the model, accepted by PQClean), with cycle counts per phase, logic synthesis and place-and-route of the whole signer.
+\end{enumerate}
+The rest of the paper is organised as follows. Section~\ref{sec:alg} introduces the $\Z[i]$-native representation and the FFT cost; Section~\ref{sec:sec} analyses security;
+Section~\ref{sec:struct} discusses the structural advantages that hold and those that do not; Section~\ref{sec:hardware} presents the hardware architecture, RTL and evaluation;
+Section~\ref{sec:comparison} compares with standard Falcon; Section~\ref{sec:usecases} lists use cases and their prerequisites; Section~\ref{sec:conclusion} concludes.
+
+\section{Algebraic Foundations and State-of-the-Art of Complex Lattices}\label{sec:alg}
+
+The complex-cursor approach relies on viewing Falcon's data over the complex domain $\C$, and more precisely over the Gaussian integers $\Z[i]$.
+
+\subsection{From NTRU to ETRU: The Complex Advantage}
+A major proof of concept for utilizing the complex domain in lattice-based cryptography is \textbf{ETRU}~\cite{ETRU} (Eisenstein NTRU), which defines a different NTRU scheme over the Eisenstein integers. While our architecture focuses on Gaussian integers $\Z[i]$ due to their natural mapping onto square hardware grids, it is essential to acknowledge this research.
+\begin{itemize}
+    \item \textbf{Structural Distinction}: Gaussian integers $\Z[i] = \{a + bi \mid a, b \in \Z\}$ map to a square grid, whereas Eisenstein integers $\Z[\omega]$ utilize a hexagonal tiling.
+    \item \textbf{Different goals}: ETRU reports smaller keys and lighter computation for a different scheme; we do not modify Falcon's scheme but organise its computation around $\Z[i]$.
+\end{itemize}
+
+Let $n$ be a power of two, $m=n/2$, $q=12289$, and $S=\Z[x]/(x^{m}+1)$. Falcon's ring is
+$R=\Z[x]/(x^{n}+1)$. A note on a common misstatement: modulo $q=12289$ the polynomial
+$x^n+1$ splits completely (since $2n\mid q-1$ for the Falcon degrees), so $R_q$ is a product of
+fields, not a field.
+
+\subsection{Falcon in a $\Z[i]$-Native Representation}
+\begin{proposition}[Twisted representation]\label{prop:twist}
+In $R=\Z[x]/(x^n+1)$ put $i:=x^{m}$; then $i^2=-1$. The map
+\[
+\Z[i][y]/(y^{m}-i)\;\longrightarrow\;R,\qquad \sum_{j<m}(a_j+i\,b_j)\,y^j\longmapsto \sum_{j<m}(a_j\,x^{j}+b_j\,x^{j+m})
+\]
+is a ring isomorphism, and it is an isometry for the coefficient norm. The polynomial
+$y^m-i$ is irreducible over $\Q(i)$.
+\end{proposition}
+\begin{proof}
+$R\cong\Z[x,y]/(x^{n}+1,\;y-x)$ with $i=x^m$ gives $R\cong\Z[i][y]/(y^m-i)$ since
+$x^n+1=(x^m)^2+1=i^2+1$. The map is a bijection on coefficient vectors that only permutes
+coordinates, hence an isometry. Irreducibility: $\Q(\zeta_{2n})$ has degree $n$ over $\Q$,
+contains $\Q(i)$ (degree 2), hence has degree $m$ over $\Q(i)$, and $y=\zeta_{2n}$ is a root of
+$y^m-i$.
+\end{proof}
+Hence \emph{Falcon-$n$ written with $m$ Gaussian-integer coefficients is exactly Falcon-$n$}:
+keys, lattice, sampler distribution and security are unchanged. The coefficient pairing is
+$(f_j,f_{j+m})$, not $(f_{2j},f_{2j+1})$.
+
+\subsection{FFT cost: what the $\Z[i]$ view gives, and what it does not}\label{sec:fft}
+The roots of $y^m-i$ are $\exp(i\pi(1+4k)/n)$, $k=0,\dots,m-1$: these are the $m$ roots of $x^n+1$
+with $x^m=i$; the other $m$ roots ($x^m=-i$) are their complex conjugates. For a real polynomial,
+the evaluations at the latter are conjugates of the former, so the FFT of $f$ is determined by the
+$m=n/2$ complex values obtained from the $\Z[i]$-native coefficients $f_j+i\,f_{j+m}$.
+
+We distinguish four ways of computing it.
+\begin{enumerate}
+\item[(a)] \emph{The FFT as described in the specification}~\cite{falcon_spec}. The FFT is defined on all $n$ roots of
+  $x^n+1$ (Sec.~3.5), and Sec.~4.2.1 (p.~54) describes the recursion $f(\zeta)=f_0(\zeta^2)+\zeta f_1(\zeta^2)$,
+  $f(-\zeta)=f_0(\zeta^2)-\zeta f_1(\zeta^2)$, with ``$n/2$ multiplications and $n$ additions or subtractions'' per
+  level, i.e.\ $\tfrac n2\log_2 n$ butterflies in total (this is also the ``before optimisations'' count of
+  Ortega et al.~\cite{Ortega2024}). The conjugate symmetry is stated as a storage saving: the FFT representation
+  ``formally consists of $n$ complex numbers'' and ``may be stored as $n/2$ complex numbers'' (Sec.~3.4.2, p.~26;
+  Sec.~4.2.1, pp.~54--55).
+\item[(a$'$)] \emph{The specification plus its own implementation note} (Sec.~4.2.1, p.~55): if the real and
+  imaginary parts are kept at indexes $k$ and $k+n/2$, ``the first step of FFT becomes free'' (assembling $(f_k,f_{k+n/2})$
+  with the root $i$ of $x^2+1$). This is exactly the pairing of Proposition~\ref{prop:twist}. It saves one
+  stage: $\tfrac n2(\log_2 n-1)$ butterflies. The specification does not, however, state that the remaining stages can
+  be restricted to the retained half of the values.
+\item[(b)] \emph{Falcon reference implementation}~\cite{falconref}: the same layout, and, after the free first stage, ``the
+  two halves have separate lives'', so only the first half of the values is computed:
+  $\log_2 n-1$ stages of $n/4$ butterflies.
+\item[(c)] \emph{Our $\Z[i]$-native datapath}: the same computation as (b), derived directly from the ring
+  $\Z[i][y]/(y^m-i)$.
+\end{enumerate}
+We re-implemented the algorithm of~(b) and checked that its outputs are exactly the evaluations at the roots
+of $y^m-i$ ($n=16,64$) and that it performs $\tfrac n4(\log_2 n-1)$ butterflies (script \texttt{ref\_fft\_check.py}).
+\begin{center}
+\begin{tabular}{lrrl}
+\toprule
+Butterflies & $n=512$ & $n=1024$ & formula\\
+\midrule
+(a) specification, nominal & 2304 & 5120 & $\tfrac n2\log_2 n$\\
+(a$'$) spec.\ + first stage free & 2048 & 4608 & $\tfrac n2(\log_2 n-1)$\\
+(b) reference code $=$ (c) ours & 1024 & 2304 & $\tfrac n4(\log_2 n-1)$\\
+ratio (a)/(c) & $2.25\times$ & $2.22\times$ & \\
+ratio (a$'$)/(c) & $2\times$ & $2\times$ & \\
+\bottomrule
+\end{tabular}
+\end{center}
+Hence, with respect to the FFT as described in the specification, the $\Z[i]$-native view makes explicit that
+\emph{both} the storage and the computation can be halved: only $m=n/2$ complex points are processed at each stage,
+and there is one stage fewer ($\log_2 n-1$ instead of $\log_2 n$). The specification states the symmetry as a storage saving and
+mentions the pairing and the free first step only as an implementation convenience; the $\Z[i]$ view turns them into
+a structural property of the ring. With respect to the optimised implementations~(b), and to the Ortega et al.\
+architecture which reports the same counts, there is no reduction in butterfly count. A further factor~$2$ from conjugate
+symmetry is not available: once the computation is reduced to $m$ complex values, no redundancy is left
+($n$ real inputs $\leftrightarrow$ $m$ complex inputs, $n$ real outputs $\leftrightarrow$ $m$ complex outputs).
+Using multi-ported memories to perform two butterflies per cycle reduces latency, not the number of operations.
+
+Memory follows the same pattern: $m$ complex values are the same $n$ real numbers, so storage is half of
+that of the nominal representation of~(a) (which has $n$ complex values), and identical to~(b), and to the stored form that the specification itself allows. Likewise the \texttt{ffSampling} tree has the
+same depth $\log_2 n$ and $n$ leaves (two samples per leaf, $2n$ sampler calls).
+Gains of the $\Z[i]$-native design relative to optimised Falcon cores can therefore only come from the hardware organisation
+(contiguous real/imaginary storage, a single complex datapath), which we evaluate in
+Sections~\ref{sec:bfly}--\ref{sec:eval}.
+
+\subsection{State of the Art: Falcon Hardware and Fixed-Point Implementations}\label{sec:sota}
+Hardware implementations of Falcon are recent. Beckwith et al.~\cite{beckwith22} reported the first Falcon hardware, for signature verification only. Schmid and Amiet~\cite{schmid23} gave the first signing and key-generation core, obtained by
+high-level synthesis from the C reference implementation: at security level~5 it uses 45,223 LUTs, 41,370 FFs, 182 DSPs and 37 BRAMs and signs in 8.7~ms on a Zynq UltraScale+ FPGA. FalconSign~\cite{ouyang25} is a configurable
+crypto-processor for signature generation whose authors report, for level~V, about $5.1\times$ higher throughput than the previous state of the art together with smaller area-time products. Several works address the Gaussian sampler,
+the main bottleneck of signing: Karabulut and Aysu~\cite{karabulut} propose a hardware/software co-design, and Pendyala et al.~\cite{pendyala25} report a SamplerZ that lowers the sampling time by $55$--$81\%$ and the overall signing time by $36$--$53\%$
+with respect to the best previous FPGA implementation. Coulon et al.~\cite{coulon23} address the RNS decomposition of key generation. For the FFT, Mandal and Roy~\cite{mandal24} give a hardware/software co-design and
+Ortega et al.~\cite{Ortega2024} a full RTL double-precision (i)FFT, which they report as having the best latency among FPGA implementations. On the software side, Braga et al.~\cite{braga} study fixed-point signing and Halmans et al.~\cite{halmans26}
+triple-word floating-point arithmetic. The present work differs in scope: it addresses the arithmetic organisation (a fixed-point butterfly), the tree control, and a complete fixed-point signer for $n=512$ (Sections~\ref{sec:sampler}, \ref{sec:ffs} and~\ref{sec:top}): a sequential, area-oriented \texttt{SamplerZ}, the \texttt{ffSampling} module, one shared SHAKE-256 engine and the signature post-processing, simulated end to end in RTL on one real Falcon-512 key. This signer is written for area, not for throughput: its sampler is sequential, and its maximum frequency was not measured (only an unrouted post-placement estimate on an ECP5, Section~\ref{sec:top}), so its signing time is not established. We therefore do not compare it with the signing-level or sampler-speed results of~\cite{schmid23,ouyang25,pendyala25}, which concern other devices, interfaces and precisions; the only quantitative comparison made in this paper is for the FFT (Section~\ref{sec:comparison:hw}).
+
+\section{Security Analysis of $\Z[i]$ Instantiations}
+\label{sec:sec}
+%==============================================================================
+\subsection{The naive ring splits}
+Let $R'=\Z[i][x]/(x^{m}+1)=S[y]/(y^2+1)$ with $y=i$; this is the most direct way to define a ring of polynomials of degree $m$ over the Gaussian integers.
+
+\begin{proposition}[Splitting]\label{prop:split}
+For $m\ge 2$ let $c:=x^{m/2}\in S$; then $c^2=-1$ and $c$ is a unit ($c^{-1}=-c$). The map
+\[
+\psi:R'\to S\times S,\qquad A+iB\mapsto (A+cB,\;A-cB)
+\]
+is an injective ring homomorphism with image $\{(u,v):u\equiv v \bmod 2S\}$, of index $2^{m}$.
+For every odd $q$, $R'_q\cong S_q\times S_q$.
+\end{proposition}
+\begin{proof}
+$y^2+1=(y-c)(y+c)$ in $S[y]$. If $A+cB=A-cB=0$ then $2A=0$ and $2cB=0$, so $A=B=0$ ($S$ is
+torsion-free). From $u-v=2cB$ and $c$ a unit, $(u,v)$ lies in the image iff $u\equiv v \bmod 2S$;
+the index is $|S/2S|=2^m$. Modulo odd $q$ the difference of the two factors, $2c$, is a unit, so the
+Chinese remainder theorem applies.
+\end{proof}
+
+\begin{lemma}[Isometry up to $\sqrt2$]\label{lem:iso}
+$\|A+cB\|^2+\|A-cB\|^2=2(\|A\|^2+\|B\|^2)$.
+\end{lemma}
+\begin{proof}
+Multiplication by $c=x^{m/2}$ is a signed coordinate permutation, so $\|cB\|=\|B\|$, and the cross
+terms cancel.
+\end{proof}
+
+\subsection{Key recovery reduces to two Falcon-$m$ instances}
+Let $f=A+iB$ with the coefficients of $A,B$ independent $D_{\Z,\sigma}$ and
+$\sigma=1.17\sqrt{q/2n}$ (Falcon-$n$'s key standard deviation). Then $f_\pm=A\pm cB$ have coefficients of
+variance $2\sigma^2=1.17^2\,q/n$, which is the key variance of Falcon-$m$, since
+$1.17^2 q/(2m)=1.17^2 q/n$. Moreover $\mathrm{Cov}(f_+,f_-)=0$.
+
+\begin{proposition}[Key recovery]\label{prop:kr}
+For $(f,g)$ sampled as above, the public key $h=g/f\in R'_q$ is equivalent to the pair
+$(h_+,h_-)=(g_+/f_+,\,g_-/f_-)$ of Falcon-$m$-type NTRU instances over $S_q$, whose secrets are
+(statistically close to) independent. An adversary solves them separately, then tests the
+$O(m^2)$ pairs of signed rotations $\pm x^k$ of the solutions to recover an integral $(A,B)$.
+Hence
+\[
+\mathrm{Cost}_{KR}(\text{CCP-naive},n)\;\lesssim\;2\cdot\mathrm{Cost}_{KR}(\text{Falcon-}n/2)+\mathrm{poly}(n).
+\]
+\end{proposition}
+Independence is only approximate because the coefficients are discrete Gaussians.
+
+\paragraph{Numerical estimate.}
+We apply a single crude Gaussian-heuristic (uSVP, 2016-style) estimate to both cases, with lattice
+dimension $2N$, volume $q^{N}$ and secret norm $\sigma_N\sqrt{2N}$, $\sigma_N=1.17\sqrt{q/2N}$
+(script \texttt{gsa.py}), following the core-SVP methodology~\cite{ADPS16} with sieve exponents $0.292$ (classical) and $0.265$ (quantum)~\cite{BDGL16,Laa16}:
+\begin{center}
+\begin{tabular}{lrrrr}
+\toprule
+Instance & $N$ & dim. & $\beta$ (GSA) & core-SVP cl. / q. (bits)\\
+\midrule
+Falcon-256 component & 256 & 512 & 236 & 69 / 63\\
+Falcon-512 (calibration) & 512 & 1024 & 481 & 140 / 127\\
+Falcon-1024 (calibration) & 1024 & 2048 & 973 & 284 / 258\\
+\bottomrule
+\end{tabular}
+\end{center}
+This estimate over-estimates the block size for Falcon-512 (481 vs.\ about 411 in the Falcon
+specification), so the figure for the component is probably itself high by a similar ratio;
+the order of magnitude, a key-recovery cost far below NIST level~1, is what matters.
+The block sizes could be refined with DBKZ simulations~\cite{MW16} and with gate-count models~\cite{ADH+19}. These numbers are \emph{not} a substitute for the lattice estimator~\cite{aps} and must be
+recomputed with it before any quantitative claim is made.
+
+\paragraph{Why the dimension argument fails.}
+An argument of the form ``same total real dimension $\Rightarrow$ same security'' is valid only when the
+ring is a field-like (irreducible over $\Q$) structure such as $\Z[x]/(x^n+1)$. When the ring splits over $\Q$
+into a product of fields, the secret splits into short components and the relevant dimension is that of a
+component. This is the same phenomenon that makes $x^n-1$ unsuitable for NTRU.
+
+\subsection{Other attacks and forgery}
+\emph{Overstretched/sub-field attacks.} The relevant ratio is $q/\sigma^2$ against roughly $N^{2.5}$. For the component instances $q/\sigma_N^2\approx374$
+for $n=512$, far below $256^{2.5}$, so these attacks do not apply; the conjugation $i\mapsto -i$ swaps the
+two components and should be mentioned.
+\emph{Hybrid attack}~\cite{How07}. Unchanged by the argument above for the components.
+\emph{Algebraic attacks}~\cite{CDW17}. Short-Stickelberger-type algorithms target ideals of cyclotomic rings; for the twisted ring they apply exactly as for Falcon, and for the naive ring the splitting of Proposition~\ref{prop:split} is the dominant weakness.
+\emph{Forgery.} We do not give a forgery reduction for the naive ring: the lattice is a sub-lattice of index $2^m$
+of an orthogonal sum of two $n$-dimensional NTRU lattices, and an equal-dimension argument is not
+proved. We therefore recommend against the naive ring.
+
+\subsection{The twisted instantiation}
+By Proposition~\ref{prop:twist}, the twisted ring is Falcon's ring up to a coordinate permutation. Key recovery,
+forgery, hybrid, and sub-field analyses of Falcon-$n$ apply verbatim, and no new security assumption is introduced.
+
+%==============================================================================
+\section{Structural Advantages of the Complex-Cursor Paradigm}\label{sec:struct}
+%==============================================================================
+This section lists the advantages that follow from the $\Z[i]$-native organisation, and states which ones are algebraic and which ones are only architectural.
+
+\subsection{Parallelism and Dual-Lane Execution}
+A complex multiplication $(a+bi)(c+di)$ consists of four real multiplications and two additions. In hardware the real and imaginary lanes are computed in parallel
+by separate multipliers: the pipelined butterfly accepts one operation per cycle (and so does the complete FFT core of Section~\ref{sec:core}). This is an architectural choice, not a property of DSP slices (a DSP slice is a single integer multiplier;
+it does not process a complex number as two SIMD lanes). Its cost is measured: a 64-bit butterfly uses 64 DSP48E1 slices after synthesis (48 with the three-multiplication variant) (Section~\ref{sec:hardware:fsm}).
+
+\subsection{Memory Efficiency}
+The $m=n/2$ complex values of the representation hold the same $n$ real numbers, so the storage is half of that of the nominal FFT representation ($n$ complex values),
+and identical to that of the optimised reference implementation (Section~\ref{sec:fft}). The number of addressable words is halved, which saves one address bit and slightly simplifies address decoding.
+No BRAM reduction beyond this is claimed, and BRAM usage was not measured. Storage of the key tree can additionally be halved using its symplectic structure, a technique that is
+independent of the $\Z[i]$ representation~\cite{braga}.
+
+\subsection{Hardware Elasticity}
+The cursor and the butterfly are parametric in $\log_2 n$ and in the word and fraction lengths, so the same code serves $n=512$ and $n=1024$ by changing parameters, ROM contents and memory sizes.
+The security level is determined by $n$ (Falcon-512 or Falcon-1024), not by the cursor; the RTL was simulated for $\log_2 n = 3$ and $9$ only.
+
+\subsection{Computational Advantages: FFT Optimization}
+The reduction of the FFT cost obtained from the $\Z[i]$-native representation is analysed in Section~\ref{sec:fft}: it is a factor $2.25$ against the FFT as described in the specification
+($2304$ versus $1024$ butterflies for $n=512$) and none against the optimised reference implementation.
+
+\subsection{Efficiency in \texttt{ffSampling} and the Recursive Tree Structure}
+In the $\Z[i]$-native view the target is a vector of $m=n/2$ complex values per component, exactly as in the FFT representation stored by the reference implementation. The \texttt{ffSampling} tree
+has depth $\log_2 n$ and $n$ leaves (two samples per leaf, $2n$ sampler calls), as in standard Falcon: there is no pruned level. What the $\Z[i]$ view provides is a direct, algebraic
+description of the split/merge steps and a simple heap numbering of the tree, which the cursor exploits (Section~\ref{sec:hardware:fsm}).
+
+%==============================================================================
+\section{Hardware Implementation}\label{sec:hardware}
+%==============================================================================
+The architecture consists of a fixed-point complex butterfly (FFT, iFFT and the complex operations of \texttt{ffSampling}), a controller (cursor) that traverses the Falcon tree, BRAM storing the key tree and the working vectors, and a Gaussian sampler.
+This section describes the design choices; the verified RTL of the butterfly and of the cursor is given in Section~\ref{sec:hardware:fsm}. The sampler is implemented as a stand-alone module (Section~\ref{sec:sampler}) and is integrated with the cursor and the data path in the \texttt{ffSampling} module of Section~\ref{sec:ffs}.
+
+\subsection{Memory Organization}
+In standard Falcon the FFT representation of a real polynomial of degree $n$ contains $n$ complex numbers of which only $n/2$ are independent. The $\Z[i]$-native layout stores these $m=n/2$ independent values directly,
+as pairs $(f_j, f_{j+m})$ (Section~\ref{sec:alg}). The tree is stored level by level (memory map of Section~\ref{sec:hardware:fsm}). The gain relative to a representation holding $n$ complex values is a factor $2$;
+relative to the optimised reference implementation, which uses the same layout, there is none.
+
+\subsection{Pre-FFT Data Management and Address Bus}
+Each complex coefficient $z_j = a_j + i\,b_j$ is stored with its real and imaginary parts in adjacent slots, so that one memory access (or one burst, depending on the bus width) delivers a complete complex word to the butterfly,
+and a single address generator serves both lanes. Since there are $n/2$ complex words, one address bit less is needed than for $n$ words. Before the FFT, the secret polynomials and the hashed target are formatted into this array,
+pairing coefficients $j$ and $j+n/2$.
+
+\subsection{Fixed-Point Dual-Lane Butterfly}\label{sec:bfly}
+Fixed point is attractive for FPGA/ASIC and for devices without FPU: DSP slices are integer multipliers, and division and square root on floating point are not always constant-time. Its price is the absence of an exponent:
+every variable needs a bound (to avoid overflow) and enough fractional bits (to preserve the sampler's distribution)~\cite{braga}. The butterfly uses signed fixed-point formats $Q_{(W-F).F}$ for data and $Q_{2.TF}$ for twiddle factors,
+with a single rounding per real/imaginary part, a sticky overflow flag, and either a 3-rank pipeline (reference version), a 9-rank pipelined version, or a 10-rank pipelined version with a three-multiplication complex product, the latter two being used in the complete core, together with an 11-rank bidirectional version that also performs the inverse transform (file \repofile{fxp\_butterfly\_ki.v}, Appendix~\ref{app:rtl}). The reference setting is $W=64$, $F=42$, $TF=62$: the measured FFT error with these parameters is given in Section~\ref{sec:eval}.
+
+\subsection{Tree Traversal Control: FSM-Based Cursor Management}\label{sec:cursor}
+\texttt{ffSampling} requires a non-linear traversal of the Falcon tree: right child first, then a combination step, then the left child, then a merge on the way back. We implement it with a finite state machine and a cursor (depth, idx),
+where idx is the heap index of the current node. The parent of a finished node is $\mathrm{idx}\gg 1$ and the parity of idx indicates whether the traversal returns from a right or a left child; no control stack is needed. Data vectors live in BRAM and are
+handled by the data path, which receives three operations from the FSM (\texttt{SPLIT\_R}, \texttt{COMB\_L}, \texttt{MERGE}). The FSM has ten states, and eliminates the software overhead of recursive calls. Its behaviour (visit order, operation counts, addresses) is
+simulated on the complete Falcon-512 tree in Section~\ref{sec:hardware:fsm}.
+
+\subsection{A Fixed-Point \texttt{SamplerZ}}\label{sec:sampler}
+Gaussian sampling is the part of Falcon whose side-channel behaviour is the most delicate. We implemented the integer Gaussian sampler $D_{\Z,\sigma',\mu}$ of the Falcon specification~\cite{falcon_spec} in integer arithmetic, as a bit-accurate Python model and as a sequential RTL module (file \repofile{samplerz.v} of the code repository, Appendix~\ref{app:rtl}) that mirror each other exactly. This sampler is a design of this work, not a copy of the reference code: its constants are derived from their mathematical definition (the cumulative table is stored in \texttt{model/ccp\_sign\_model.py} and mirrored in \repofile{samplerz.v}).
+\begin{itemize}
+    \item \textbf{Candidate.} A half-Gaussian $z_0\in\{0,\dots,18\}$ of standard deviation $\sigma_0=1.8205$ is drawn from a cumulative table of $18$ entries of $72$ bits, $\lfloor 2^{72}\Pr[z_0>k]\rfloor$, by comparing a $72$-bit random word with all $18$ entries in parallel (no early exit, no secret-dependent address). A random bit $b$ gives $z=b+(2b-1)z_0$.
+    \item \textbf{Acceptance test.} With $s=\lfloor\mu\rfloor$ and $r=\mu-s$, the candidate is accepted with probability $\mathrm{ccs}\cdot\exp(-x)$, $x=\frac{(z-r)^2}{2\sigma'^2}-\frac{z_0^2}{2\sigma_0^2}$ (which is $\ge 0$) and $\mathrm{ccs}=\sigma_{\min}/\sigma'$. We write $x=q\ln 2+\rho$ with $\rho\in[0,\ln 2)$ (one multiplication by $1/\ln 2$ and a one-step correction), evaluate $\exp(-\rho)$ by a degree-$12$ polynomial (Horner scheme, $12$ multiplications), multiply by $\mathrm{ccs}$, then, if $q\ge 64$, reject the candidate (its acceptance probability is below $2^{-64}$, which a $64$-bit comparison cannot represent; see Section~\ref{sec:renyi}), and otherwise shift right by $q$ and compare the result with a $64$-bit random word. The comparison involves all $64$ bits at once. The polynomial is a Chebyshev fit of $\exp(-t)$ on $[0,\ln 2]$, with maximal fit error $2^{-64.9}$, and coefficients quantised to $Q_{1.62}$.
+    \item \textbf{Formats.} The centre $\mu$ is a signed $Q_{22.42}$ word (the format of our FFT core, $W=64$, $F=42$), $1/\sigma'$ is a $Q_{0.64}$ word, $x$ is held in $Q_{\cdot 56}$ and $\rho$ in $Q_{\cdot 62}$. Each product is truncated once. The leaf constants $1/\sigma'$ are supplied by the tree; $\mathrm{ccs}$ and $1/\sigma'^2$ are computed once per call with the same multiplier.
+    \item \textbf{Datapath.} One $65\times 65$-bit signed multiplier with two register ranks is shared by all products ($8$ before the polynomial, $12$ inside it, $1$ after). Every multiplication takes $3$ cycles (operands, wait, use).
+    \item \textbf{Randomness.} One word of $137$ bits per rejection iteration ($72+1+64$) is requested through a \texttt{rnd\_req}/\texttt{rnd\_valid} handshake; the PRNG (e.g.\ SHAKE-256) is outside the module and is not part of the results.
+\end{itemize}
+The module has a start/done interface for \emph{one} sample. A leaf of the \texttt{ffSampling} tree needs two samples, the second with a centre that depends on the first, so the \texttt{smp\_start}/\texttt{smp\_done} pair of the cursor corresponds to two successive calls. In the \texttt{ffSampling} module of Section~\ref{sec:ffs}, the two centres are the two real values produced by the split of the parent node; they are independent (the dependence of the second centre on the first is handled one level higher, by the combination step), and the two calls share the same $1/\sigma'$.
+
+\paragraph{Timing properties, and what is not claimed.} Inside an iteration there is no data-dependent branch: the table lookup is a set of parallel comparisons, the shift by $q$ is a multiplexer and the rejection for $q\ge 64$ a one-bit flag, and the Horner scheme has a fixed length. Each iteration takes exactly $60$ cycles, and a sample takes $8+60\cdot\mathrm{it}$ cycles where $\mathrm{it}$ is the number of iterations; this was checked on every sample of a $400$-sample simulation. The number of iterations is random. In exact arithmetic its law does not depend on $\mu$; for the integer model we computed it exactly (Section~\ref{sec:samplerz-eval}), and it depends on $\mu$ only at the level of the rounding errors. It depends on $\sigma'$ only through the value of $\mathrm{ccs}$ and its quantisation. A constant-iteration variant of this sampler, and the timing of the post-processing of the complete signer, are treated in Section~\ref{sec:top}. We make \emph{no} claim on side-channel resistance of the sampler: no leakage evaluation was done, the arithmetic is not masked, and the data-dependent switching activity of the multiplier and of the registers was not studied. We do not claim bit-compatibility with the Falcon reference sampler (different approximation of the exponential), only closeness of the output distribution to the ideal one, as measured below.
+
+\subsection{The Complete \texttt{ffSampling} Module}\label{sec:ffs}
+The module \texttt{ffsampling} (file \repofile{ffsampling.v} of the code repository, Appendix~\ref{app:rtl}) executes Algorithm~11 of the specification in the FFT representation. It contains the cursor of Section~\ref{sec:hardware:fsm}, the sampler of Section~\ref{sec:sampler}, one bidirectional butterfly (the one of the FFT core) and the working memories. The three vector operations of the algorithm are all one butterfly stage:
+\begin{itemize}
+    \item $\mathrm{splitfft}$ of a polynomial of $h$ complex points: $f_0[u]=\frac{f[2u]+f[2u+1]}{2}$ and $f_1[u]=\frac{(f[2u]-f[2u+1])\,\overline{\mathrm{GM}[h+u]}}{2}$, which is the inverse butterfly of the core on the adjacent pair $(2u,2u+1)$;
+    \item $\mathrm{mergefft}$: $f[2u]=f_0[u]+\mathrm{GM}[h+u]f_1[u]$ and $f[2u+1]=f_0[u]-\mathrm{GM}[h+u]f_1[u]$, the forward butterfly;
+    \item the combination $t_0'=t_0+(t_1-z_1)\,\ell_{10}$: the forward butterfly with $A=t_0$, $B=t_1-z_1$ (one extra subtraction) and $w=\ell_{10}[j]$ read from the tree memory; only $X$ is written back.
+\end{itemize}
+The twiddles $\mathrm{GM}[h+u]$ are read from the compact ROM of the FFT core (entry $h/2-1+u$), so that one ROM serves the FFT and the sampling. For $h=1$ (degree-$2$ polynomials) a split or a merge only moves the real and imaginary parts, and the children of such a node are the leaves.
+\paragraph{Operations and memories.} The three operations received from the cursor are mapped to jobs of one element loop: \texttt{SPLIT\_R} is one split ($t_1\to$ the target pair of the right child); \texttt{COMB\_L} is a merge ($z_{10},z_{11}\to z_1$), the combination (in place in $t_0$) and a split ($t_0'\to$ the target pair of the left child); \texttt{MERGE} is a merge ($z_{00},z_{01}\to z_0$). The module holds, for every depth $d$, four arrays $T_0,T_1,Z_0,Z_1$ of $h_d=2^{\log_2 n-1-d}$ complex points (one real value at the leaf depth), i.e.\ $4n$ words of $128$ bits in total, indexed by $(\text{array},d,i)$; an array of a level is rewritten only by the processing of the children of the current node, after its last use by the current node; this per-depth organisation is what lets the cursor work without a control stack. The tree memory contains the polynomials $\ell_{10}$ ($Q_{6.58}$ for real keys, see Section~\ref{sec:sign}; $Q_{2.62}$ in the synthetic tests) at the node addresses of Section~\ref{sec:hardware:fsm} and, at the leaf addresses, the value $1/\sigma'$ of the leaf ($Q_{0.64}$); it has $\frac n2\log_2 n+n$ words ($2816$ for $n=512$). A leaf reads its two centres and its $1/\sigma'$, calls the sampler twice and writes the two integers (as $Q_{22.42}$ words) into $Z_0,Z_1$ of the leaf depth. The module is written for area, not for speed: operations do not overlap and one split or merge element takes $19$ cycles (three memory reads, $11$ cycles of butterfly latency, one or two writes).
+\paragraph{What is, and is not, in the module.} The target $(t_0,t_1)$ and the tree are loaded into the memories before the start, and the result $(z_0,z_1)$ is read afterwards. The module does not compute the target $t$ from the hash, does not compute the signature $s_2$ from $z$, does not test its norm and does not compress it; the tree is the input of the module, not computed by it. The randomness comes from the same \texttt{rnd\_req}/\texttt{rnd\_valid} handshake as for the sampler. The missing steps are described and modelled in Section~\ref{sec:sign}.
+
+\subsection{RTL Implementation of the FSM-Based Cursor Architecture}\label{sec:hardware:fsm}
+
+The RTL below is the version verified by simulation (Section~\ref{sec:rtlsim}). It consists of two modules:
+a fixed-point complex butterfly and the tree-traversal cursor. The Gaussian sampler (Section~\ref{sec:sampler}) and the data path are
+\emph{not} part of this stand-alone cursor simulation: they are accessed through start/done handshakes. They are connected in the module of Section~\ref{sec:ffs}.
+
+\subsubsection{Formal FSM and Cursor Model}
+
+\texttt{ffSampling} visits the Falcon tree recursively. At each internal node it (1) splits $t_1$ and descends into the
+\emph{right} child, (2) merges $z_1$, computes $t_0' = t_0 + (t_1 - z_1)\cdot L$, splits $t_0'$ and descends into
+the \emph{left} child, and (3) merges $z_0$ and returns to the parent. A leaf requests two samples with the same $\sigma$.
+
+Nodes are numbered in heap order (root $=1$, left child $2i$, right child $2i+1$), leaves being at depth $\log_2 n$.
+The cursor is
+\[
+\text{cursor} = (\text{depth},\ \text{idx}).
+\]
+No control stack is required: the parent of a finished node is $\text{idx}\gg 1$, and the least significant bit of
+\text{idx} tells whether the traversal returns from a right child (bit $=1$, then step~2 is performed) or from a left
+child (bit $=0$, then step~3 is performed). Level $\ell$ of the key tree occupies the BRAM region
+$[\ell\, n/2,\ (\ell+1)\, n/2)$; the node of rank $p$ (idx without its leading one) is stored at offset
+$p\cdot n/2^{\ell+1}$ inside that region, and the leaf $\sigma$-values follow at address $\log_2 n \cdot n/2$:
+\[
+\text{addr}(\ell,p) = \ell\,\tfrac n2 + \left(p \ll (\log_2 n - 1 - \ell)\right),\qquad
+\text{addr}_{\text{leaf}}(p) = \tfrac n2\log_2 n + p .
+\]
+The map is injective (exhaustively checked for $n=512$: $2304$ words for the internal levels, no collision).
+
+The FSM has ten states: IDLE, ENTER, WAIT\_DESC, LEAF, RET, COMB, WAIT\_COMB, MERGE, WAIT\_MERGE and DONE.
+It issues three operations to the data path (\texttt{SPLIT\_R}, \texttt{COMB\_L}, \texttt{MERGE})
+through a start/done handshake (signals \texttt{dp\_start} and \texttt{dp\_done}), and one sampler request per leaf
+through a second start/done handshake (\texttt{smp\_start} and \texttt{smp\_done}).
+
+\subsubsection{Top-Level RTL (FSM + Cursor)}
+
+The source of the cursor is the file \repofile{ffs\_cursor.v} of the code repository (Appendix~\ref{app:rtl}). It implements exactly the FSM and the address map described above: ten states, outputs \texttt{dp\_start}, \texttt{dp\_op} and \texttt{smp\_start}, cursor registers \texttt{idx} and \texttt{depth}, and the combinational outputs \texttt{node\_addr} and \texttt{leaf\_addr}; no control stack is instantiated.
+
+\subsubsection{Fixed-Point Dual-Lane Butterfly Unit (DSP-Oriented)}
+
+The butterfly computes $X = A + wB$ and $Y = A - wB$ for complex $A,B,w$. Data are signed two's-complement
+fixed-point numbers in $Q_{(W-F).F}$; twiddles are $Q_{2.TF}$ with $|w|=1$ (so $w=1$ is representable). The reference
+setting is $W=64$, $F=42$, $TF=62$ (22 integer bits including the sign). The four partial products are formed at full
+width, the two partial sums are added before a single rounding (rounding constant $2^{TF-1}$, arithmetic right shift by
+$TF$ bits), and the final addition/subtraction is checked for overflow by a sticky flag \texttt{ovf}, which must remain low
+when the variable bounds are respected. Latency is 3 cycles and throughput one butterfly per cycle. The roots $w$ come from
+a ROM, so the same unit serves any ring of the form $\mathbb{Z}[y]/(y^m-\omega)$.
+
+The source of the reference butterfly (3 register ranks, parameters \texttt{W} and \texttt{TF}) is the file \repofile{fxp\_butterfly.v} of the code repository (Appendix~\ref{app:rtl}).
+
+\subsubsection{Gaussian Sampler Interface}
+
+The sampler of Section~\ref{sec:sampler} is verified on its own and is not connected to the cursor. The cursor only requires a handshake: a one-cycle pulse on
+\texttt{smp\_start} requests the two samples $z_0,z_1$ of a leaf, and the sampler raises \texttt{smp\_done} when both are
+available. In the cursor simulation, the sampler is replaced by a fixed-latency handshake stub; the connection to the sampler of this paper (two successive calls) is not simulated.
+
+\subsubsection{RTL Simulation Results}\label{sec:rtlsim}
+
+All results were obtained with Icarus Verilog 12. The testbench of the complete signer (\texttt{tb\_sign.v}), the SHAKE-256 check (\texttt{sim/sha3/}) and the ffSampling regression (\texttt{sim/ffs/}, with \texttt{tb\_ffsampling.v}) are in the folder \texttt{sim/} of the code repository; the other testbenches, in particular \texttt{tb\_samplerz.v}, are not included in the repository at the time of writing (Appendix~\ref{app:rtl}).
+\begin{itemize}
+    \item \textbf{Butterfly vs.\ real-valued model} ($W=32$, $F=20$, $TF=30$, 2000 random inputs): maximum error $0.4998$~LSB,
+          no overflow flag.
+    \item \textbf{Butterfly vs.\ bit-accurate Python model} ($W=64$, $TF=62$, $4000$ vectors with full-range operands, realistic ranges,
+          extreme twiddles and $w=1$): the reference, pipelined, three-multiplication and bidirectional (forward mode) butterflies give
+          $4000/4000$ identical outputs; the bidirectional butterfly in inverse mode also gives $4000/4000$ identical outputs (overflow flag included).
+    \item \textbf{Complete FFT of Falcon-512} ($256$ complex points $f_j+i\,f_{j+256}$, coefficients $|f_j|\le 24$,
+          Falcon's twiddle table, i.e.\ the roots of $y^{256}=i$, schedule of the reference \texttt{fft.c}), executed by the FFT core of
+          Section~\ref{sec:core}: $1024$ butterflies, one per cycle, no overflow, identical to the Python model; the error against a 200-bit
+          \texttt{mpmath} reference is $4.8$~LSB RMS per component ($2^{-39.7}$) and $14.1$~LSB maximum ($2^{-38.2}$) for one vector, with $\mathrm{LSB}=2^{-42}$.
+          The $256$ outputs are the values of $f$ at $256$ distinct roots of $x^{512}+1$ (largest distance to the direct float64 evaluation: $9\times 10^{-11}$).
+    \item \textbf{Cursor on the full Falcon-512 tree} ($\log_2 n = 9$, handshake stubs of 3 and 5 cycles): $511$
+          \texttt{SPLIT\_R}, $511$ \texttt{COMB\_L}, $511$ \texttt{MERGE} and $512$ leaf requests; the sequence of operations is identical to that of the
+          recursive traversal; leaves visited in the order $1023,1022,\dots,512$; the $511$ internal-node addresses are distinct, and the node and leaf addresses are those of the formulas above; \texttt{done} asserted.
+          The total of $14319$ cycles depends entirely on the stub latencies and is given for illustration only.
+\end{itemize}
+
+\subsubsection{Synthesis Results}
+
+Logic synthesis with Yosys~0.33 (target Xilinx 7-series, no place-and-route, no timing analysis):
+
+\begin{center}
+\begin{tabular}{l r r r r}
+\hline
+Module & LUT ($\approx$) & FF & DSP48E1 & CARRY4 \\
+\hline
+Butterfly, $W=32$ & 554 & 571 & 16 & 112 \\
+Butterfly, $W=64$ & 1714 & 1147 & 64 & 372 \\
+Cursor, $\log_2 n = 9$ & 83 & 23 & 0 & 10 \\
+\hline
+\end{tabular}
+\end{center}
+
+These are post-synthesis counts from an open-source tool, not post-implementation results; no clock frequency, latency or
+power figure is claimed. The control logic (cursor) is negligible compared to a single 64-bit butterfly, which alone uses
+64 DSP48E1. For these two modules alone, BRAM usage, latency, throughput and the effect of the complex-domain representation
+on memory have not been measured; the complete signer is synthesised and simulated in Section~\ref{sec:top}.
+
+
+
+\subsection{A Complete Fixed-Point FFT Core}\label{sec:core}
+The butterfly and the cursor are completed by an FFT core that contains the memories, the twiddle ROM and the sequencer (files \repofile{fft\_core.v} and \repofile{fxp\_butterfly*.v} of the code repository, Appendix~\ref{app:rtl}). Its main features are the following.
+\begin{itemize}
+    \item \textbf{Schedule.} The core executes the schedule of the Falcon reference FFT: $\log_2 P$ stages of $P/2$ butterflies on $P$ complex points held in RAM, with the twiddle table $\mathrm{GM}[k]=\omega^{\mathrm{rev}(k)}$, $\omega=e^{i\pi/n}$. With $P=n/2$ points it computes the $\Z[i]$-native FFT (\emph{native}: $1024$ butterflies for $n=512$); with $P=n$ points it computes the FFT as described in the specification (\emph{nominal}: $2304$ butterflies). Both use the same hardware, which makes the ablation of Section~\ref{sec:eval} possible.
+    \item \textbf{In-place, conflict-free memory.} The two operands $j$ and $j+t/2$ of a butterfly differ in exactly one address bit. The RAM is split into two simple dual-port banks (one read port and one write port each) selected by the parity (XOR) of the address bits, so the two operands always lie in different banks; each bank is read once and written once per cycle, and the whole computation is in place, without extra memory.
+    \item \textbf{Throughput.} One butterfly is issued every cycle; stages are separated by a drain gap of $D=\mathrm{LAT}+2$ cycles, so that all results of a stage are written before the next stage reads them. The number of cycles is $T = \log_2 P\,(P/2 + D) + 2$, where LAT is the number of ranks of the butterfly ($\mathrm{LAT}=3$, $9$, $10$ or $11$ depending on the variant): $T=1130$ for the Falcon-512 FFT or inverse FFT with the bidirectional butterfly.
+    \item \textbf{Pipelined butterfly.} For timing closure, the $64\times 64$ products are split into $16$-bit limbs ($17\times 17$ signed partial products), summed by weight, and combined by a registered adder tree before the single rounding. A second variant computes the complex product with three real multiplications ($k_1=w_r(b_r+b_i)$, $k_2=b_r(w_i-w_r)$, $k_3=b_i(w_r+w_i)$, $\mathrm{re}=k_1-k_3$, $\mathrm{im}=k_1+k_2$, which are exact integer identities), i.e.\ $48$ partial products instead of $64$, at the cost of one more pipeline rank. Both are bit-exact with the reference butterfly (Section~\ref{sec:eval}).
+    \item \textbf{Inverse FFT.} The inverse transform runs the stages of the forward FFT in reverse order, on the same pairs of coefficients and with the same twiddles, conjugated, read from the same ROM. Each stage computes $x'=(x+y)/2$ and $y'=(x-y)\,\overline{w}/2$, which inverts $(a,b)\mapsto(a+wb,\,a-wb)$ since $|w|=1$; the halving at every stage replaces the final division by $n/2$ of the reference implementation, avoids any growth of the values, and is rounded once (round-half-up). The bidirectional butterfly shares its multiplier between the two modes: in inverse mode its operands are $d=x-y$ and $\overline{w}$, and the first output $(x+y)/2$ bypasses the multiplier.
+\end{itemize}
+The ROM stores only the twiddles actually used: $2^{\log_2 P}-1$ entries of $2W$ bits, with the address of stage $s$ and group $g$ equal to $2^s-1+g$ (no address ROM). For the native FFT this halves the ROM compared with the full twiddle table of $n$ entries ($255$ instead of $512$ entries for $n=512$, i.e.\ $4.08$~kB). The ROM does not exploit the symmetries between the real and imaginary parts of the roots and is shared between the forward and the inverse FFT.
+
+\subsection{Evaluation}\label{sec:eval}
+All results come from the tools and files used by the authors (Icarus Verilog~12.0, Verilator~5.020, Yosys~0.33, nextpnr-ecp5~0.11.1, YoWASP build).
+
+\subsubsection{Functional verification}
+\begin{itemize}
+    \item \textbf{Pipelined butterfly vs.\ reference butterfly}: $4000$ random vectors (full-range operands, realistic ranges, extreme values and twiddles $0$, $\pm 1$): no difference in the outputs or in the overflow flag.
+    \item \textbf{Three-multiplication butterfly vs.\ reference butterfly}: the same $4000$ vectors: no difference in the outputs or in the overflow flag.
+    \item \textbf{Bidirectional butterfly}: forward mode against the reference butterfly and inverse mode against a wide-arithmetic model ($4000$ vectors each): no difference.
+    \item \textbf{Complete core vs.\ a bit-accurate Python model} ($W=64$, $F=42$, $10$ random vectors per configuration with $|f_j|\le 24$): $0$ mismatched words out of $2560$ for the native FFT of $n=512$ ($256$ points), out of $5120$ for the nominal FFT of $n=512$ ($512$ points) and out of $5120$ for the native FFT of $n=1024$ ($512$ points); the overflow flag was never raised. For the bidirectional core, three tests are compared bit by bit on the same $10$ vectors: the forward FFT, the inverse FFT executed in place right after it (round trip), and a stand-alone inverse FFT on arbitrary data ($0$ mismatched words in each test and each configuration; $1130$ cycles for the FFT and for the inverse FFT in the native $n=512$ case, $2423$ cycles for the nominal $n=512$ and native $n=1024$ cases, counted from the edge that samples \texttt{start} to the edge that registers \texttt{done}). The round trip $\mathrm{iFFT}(\mathrm{FFT}(x))$ returns $x$ within $2$ LSB ($1$ LSB maximum and $0.52$ LSB RMS for the native $n=512$ case, $\mathrm{LSB}=2^{-42}$). The same bit-exactness holds for the three other butterfly variants (forward FFT, $10$ vectors each; the cycle counts are $1114$ with the four-multiplication pipelined butterfly, $1122$ with the three-multiplication one and $1066$ with the non-pipelined one) and for the word widths $W=56,48,40$ ($10$ vectors each).
+    \item The tests of the butterfly against a real-valued model, of the FFT against a 200-bit reference and of the cursor on the complete Falcon-512 tree are those of Section~\ref{sec:hardware:fsm}.
+\end{itemize}
+
+\subsubsection{Cycle counts and ablation of the representation}
+Table~\ref{tab:abl_repr} compares, on the same core ($W=64$, pipelined butterfly), the FFT of Falcon-512 computed on $n/2$ complex points (native) and on $n$ complex points (nominal, specification). Cycle counts are measured in simulation (start to done).
+\begin{table}[h]
+\centering
+\caption{Ablation of the representation, $n=512$, $W=64$, pipelined core (Yosys, Xilinx 7-series).}
+\label{tab:abl_repr}
+\small\setlength{\tabcolsep}{3pt}
+\begin{tabular}{lrrrrrr}
+\hline
+ & points & butterflies & RAM+ROM bits & cycles & LUT & FF\\
+\hline
+Native ($n/2$ complex) & 256 & 1024 & 65408 & 1130 & 4203 & 3445\\
+Nominal ($n$ complex) & 512 & 2304 & 130944 & 2423 & 3739 & 3324\\
+Ratio nominal/native & $2\times$ & $2.25\times$ & $2.00\times$ & $2.14\times$ & --- & ---\\
+\hline
+\end{tabular}
+\end{table}
+The native representation divides the number of cycles by $2.14$ and the memory capacity by $2$ on identical logic; the $2.25\times$ reduction in butterflies computed in Section~\ref{sec:fft} against the FFT as described in the specification is slightly reduced in cycles by the fixed drain gap of each stage. The memory capacity is the sum of the data RAM ($256\times 128$ and $512\times 128$ bits) and of the compact twiddle ROM ($255\times 128$ and $511\times 128$ bits). The datapath is the same; the FF counts differ little, the LUT count is $464$ lower in the nominal case, and the tool uses $4$ RAMB36 for the native core and $6$ for the nominal one (we did not investigate how the tool maps the twiddle ROM in the two cases). The FFT of Falcon-1024 (native, $512$ points) takes $2423$ cycles. A core with the reference implementation's schedule is the same as the native one: no gain against it is claimed (Section~\ref{sec:fft}).
+
+\subsubsection{Ablation on the word width and comparison with float64}
+We vary the word length $W$ while keeping $22$ integer bits ($F=W-22$, $TF=W-2$) and measure the error of the native FFT of $n=512$ against a 200-bit reference ($10$ vectors, $|f_j|\le 24$, RMS of the complex modulus), together with the Yosys cost of the non-pipelined core.
+\begin{table}[h]
+\centering
+\caption{Word-width ablation, native FFT, $n=512$.}
+\label{tab:abl_width}
+\small\setlength{\tabcolsep}{3pt}
+\begin{tabular}{rrrrrr}
+\hline
+$W$ & $F$ & RMS error & LUT & FF & DSP48E1\\
+\hline
+64 & 42 & $2^{-39.3}$ & 3038 & 1568 & 64\\
+56 & 34 & $2^{-31.3}$ & 2446 & 1380 & 48\\
+48 & 26 & $2^{-23.3}$ & 2118 & 1196 & 36\\
+40 & 18 & $2^{-15.3}$ & 1619 & 1004 & 24\\
+\hline
+float64 & --- & $2^{-43.7}$ & \multicolumn{3}{c}{(same schedule, twiddles rounded to double)}\\
+\hline
+\end{tabular}
+\end{table}
+The error is about $2^{-F}$ and the area decreases roughly linearly with $W$ (non-pipelined butterfly, Yosys). Which width suffices for the security argument of~\cite{braga} depends on the precision required by the whole sampler, which was not evaluated: we make no claim that a width below $64$ is sufficient. The FFT error of the $64$-bit core is $2^{-39.3}$ (complex modulus, RMS), i.e.\ about $2^{4.5}$ times that of float64 on this computation, which is expected since the fixed-point error is absolute and the float64 error is relative. These errors concern the FFT only, and are not comparable to the $2^{-39.5}$ RMS error on the centers of \texttt{ffSampling} reported in~\cite{braga}.
+
+The FFT-only error measured per component (per component, amplitudes $24$ and $127$, $F\in\{42,36,30,24\}$) was $2^{-40.6}$, $2^{-34.6}$, $2^{-28.7}$, $2^{-22.6}$ for $A=24$ and $2^{-40.6}$, $2^{-34.6}$, $2^{-28.6}$, $2^{-22.6}$ for $A=127$ (float64: $2^{-44.1}$ and $2^{-41.7}$), consistent with Table~\ref{tab:abl_width}.
+
+\subsubsection{Logic synthesis (Yosys)}
+\begin{center}
+\small\setlength{\tabcolsep}{3pt}
+\begin{tabular}{l r r r r}
+\hline
+Module (post-synthesis, 7-series) & LUT & FF & DSP48E1 & RAMB36\\
+\hline
+Butterfly, $W=64$ (reference, 3 ranks) & 1714 & 1147 & 64 & ---\\
+Cursor, $\log_2 n = 9$ & 83 & 23 & 0 & ---\\
+FFT core, native $n=512$, non-pipelined & 3038 & 1568 & 64 & 4\\
+FFT core, native $n=512$, 4-mult.\ & 2666 & 2670 & 64 & 4\\
+FFT core, native $n=512$, 3-mult.\ (forward) & 2857 & 3059 & 48 & 4\\
+FFT+iFFT core, native $n=512$ & 4203 & 3445 & 48 & 4\\
+FFT+iFFT core, nominal $n=512$ & 3739 & 3324 & 48 & 6\\
+FFT+iFFT core, native $n=1024$ & 3739 & 3324 & 48 & 6\\
+\hline
+\end{tabular}
+\end{center}
+These are post-synthesis counts from an open-source tool, not post-implementation results of a vendor flow. The variants differ by the butterfly: the three-multiplication product reduces the DSP count from $64$ to $48$ (each $18\times 18$ partial product maps to one DSP), at the cost of about $190$ LUTs and $390$ FFs (pre-additions and one more pipeline rank). The inverse mode adds about $1350$ LUTs and $390$ FFs at core level (about $970$ LUTs and $390$ FFs for the butterfly alone: pre-subtraction, operand multiplexers and mode-dependent rounding), $8$ cycles of drain, and no DSP. LUT counts are LUT1--LUT6 cells of the whole hierarchy and exclude the SRL16E shift registers ($143$ in the pipelined cores) and the I/O buffers; the LUT difference between the native and the nominal core is discussed above.
+
+\subsubsection{Place-and-route on a named FPGA}
+Vendor tools are not available in our environment. We therefore performed synthesis (Yosys, \texttt{synth\_ecp5}) and place-and-route (nextpnr-ecp5) on a Lattice ECP5 LFE5U-85F (CABGA381, speed grade 6) with a 100~MHz target. The pipelined bidirectional core does not meet this target but reaches the following maximum frequencies.
+\begin{center}
+\small\setlength{\tabcolsep}{3pt}
+\begin{tabular}{l r r r r r}
+\hline
+Design & $F_{\max}$ (MHz) & LUT4 & FF & MULT18X18D & DP16KD\\
+\hline
+Native $n=512$ ($3$ seeds) & 89.4 / 93.2 / 93.3 & 5916 & 7201 & 48 & 12\\
+Native $n=1024$ ($1$ seed) & 92.6 & 6011 & 7233 & 48 & 12\\
+\hline
+\end{tabular}
+\end{center}
+At these frequencies the FFT or the inverse FFT of Falcon-512 takes $1130$ cycles, i.e.\ about $12$--$13~\mu$s on this device ($2423$ cycles, about $26~\mu$s, for $n=1024$). The LUT4 column is the number of TRELLIS\_COMB cells reported by nextpnr; the $12$ DP16KD hold the data banks and possibly part of the twiddle ROM (we did not check which). The ECP5 is a low-cost device: these figures document a real place-and-route result on a named FPGA, but they are not comparable with results on a Xilinx device such as the ZCU104 used by the cores we compare with in Section~\ref{sec:comparison:hw}.
+
+\subsubsection{\texttt{SamplerZ}: verification, distribution and cost}\label{sec:samplerz-eval}
+\paragraph{Bit-exactness.} The RTL was simulated (Icarus Verilog) on $3000$ calls with random centres, random $\sigma'\in[1.2778,1.8205]$ (Falcon-512), integer centres ($r=0$), centres with $r$ just below $1$, and the two extreme values of $\sigma'$. The $3000$ outputs are identical to those of the integer model, and both consume the same $5175$ random words (mean $1.725$ iterations per sample). The RTL (\repofile{samplerz.v}, flag \texttt{rej}, Section~\ref{sec:renyi}) was also simulated with Icarus Verilog 12.0 and the self-checking testbench \texttt{tb\_samplerz.v} on the $3072$ golden vectors of the model ($3000$ random calls and $72$ directed at the tail): all $3072$ outputs \emph{and} the numbers of random words consumed are identical to those of the model (\texttt{PASS: 3072 vectors}). The $3000$ random vectors consume $5258$ words, i.e.\ $1.753$ iterations per sample (the exact mean is $1/0.5757=1.737$).
+
+\paragraph{Exact output distribution of the integer model.} Since a candidate is drawn from a table with known integer weights and accepted with a threshold computed by the model, the output law of the \emph{model} can be computed exactly (rational arithmetic) and compared with the ideal $D_{\Z,\sigma',r}$ (at $200$-bit precision). We did this for $32$ values of $r$ and the values of $\sigma'$ listed below. The statistical distance is the largest over the $32$ values of $r$; the relative error is the largest $|p/D-1|$ over the integers with $D\ge 2^{-40}$.
+\begin{table}[h]
+\centering
+\caption{Output law of the integer model against the ideal discrete Gaussian.}
+\label{tab:smp_dist}
+\small\setlength{\tabcolsep}{3pt}
+\begin{tabular}{rrrrr}
+\hline
+$n$ & $\sigma'$ & acceptance probability & statistical distance & max.\ relative error\\
+\hline
+512 & 1.2778 & 0.575730 & $2^{-58.7}$ & $2^{-42.5}$\\
+512 & 1.35 & 0.575745 & $2^{-58.4}$ & $2^{-43.7}$\\
+512 & 1.5 & 0.575745 & $2^{-58.4}$ & $2^{-48.2}$\\
+512 & 1.65 & 0.575745 & $2^{-58.4}$ & $2^{-47.0}$\\
+512 & 1.8205 & 0.575745 & $2^{-58.5}$ & $2^{-35.5}$\\
+1024 & 1.2983 & 0.584958 & $2^{-58.7}$ & $2^{-43.7}$\\
+1024 & 1.5 & 0.584958 & $2^{-58.4}$ & $2^{-47.8}$\\
+1024 & 1.8205 & 0.584958 & $2^{-58.5}$ & $2^{-35.5}$\\
+\hline
+\end{tabular}
+\end{table}
+For $64$ values of $r$, the acceptance probability varies by at most $5.8\times 10^{-14}$ ($2^{-44}$) for $\sigma'=1.2778$ and by less for $1.5$ and $1.8205$, so that the mean number of iterations does not depend on the centre beyond the rounding level; between $\sigma'=1.2778$ and the other values it differs by $1.5\times 10^{-5}$. These are properties of the integer model on a finite grid, not a security proof. The R\'enyi divergence, which is the quantity used in~\cite{braga} and in the Falcon security argument, is computed in Section~\ref{sec:renyi}; it shows that a statistical distance of $2^{-58}$ hides a defect of a saturating acceptance test for $\sigma'<1.391$, and it attributes the largest relative errors of Table~\ref{tab:smp_dist} to the rounding of the CDT rather than to the $2^{-64}$ resolution of the acceptance threshold. Errors of the centre and of $\sigma'$ coming from the rest of \texttt{ffSampling} are not included.
+
+\paragraph{Statistical test.} $200000$ samples of the model for $(\sigma',r)=(1.2778,0.37)$, $(1.5,0.81)$ and $(1.8205,0.5)$ were compared with the ideal law by a $\chi^2$ test (bins with expected count $\ge 10$, the rest pooled): $\chi^2=8.2$, $9.9$, $15.1$ for $10$, $12$, $14$ degrees of freedom, i.e.\ $p=0.61$, $0.62$, $0.37$. This only detects deviations of the order of $10^{-2}$ and complements the exact computation above.
+
+\paragraph{Cycles, area and frequency.} In simulation a sample takes $8+60\cdot\mathrm{it}$ cycles (the $8$ cycles are the start cycle and three states for $1/\sigma'^2$ and the constant $\mathrm{ccs}$; the testbench, which does not count the start cycle, measures $67$ cycles for one iteration and $487$ at most), i.e.\ $113.2$ cycles on average on the $3000$ random vectors ($339480$ cycles, a random word being available at each request); the exact mean is $112.2$ cycles. Table~\ref{tab:smp_cost} gives the cost of the module.
+\begin{table}[h]
+\centering
+\caption{Cost of the sampler module (post-synthesis Yosys $0.33$; ECP5-85F place-and-route with nextpnr-ecp5 $0.6$, out of context, $100$~MHz target not met; the Yosys ECP5 count excludes $1242$ CCU2C carry cells).}
+\label{tab:smp_cost}
+\small\setlength{\tabcolsep}{3pt}
+\begin{tabular}{lrrrr}
+\hline
+Target & LUT & FF & Multipliers & Block RAM\\
+\hline
+7-series (Yosys) & 1880 & 1200 & 17 DSP48E1 & 0\\
+ECP5 (Yosys) & 2762 & 1335 & 17 MULT18X18D & 0\\
+ECP5 (nextpnr, TRELLIS\_COMB) & 5414 & 1335 & 17 & 0\\
+\hline
+\end{tabular}
+\end{table}
+After place-and-route on the LFE5U-85F (CABGA381, speed grade 6, no pin constraints) the maximum frequency is $50.9$, $50.6$ and $50.1$~MHz for three seeds; the critical path goes through the multiplier and the adder of its partial products inside one rank. At about $50$~MHz a sample takes about $2.2~\mu$s on average, so the $2n=1024$ calls of a Falcon-512 signing attempt take about $1.1\times 10^5$ cycles, i.e.\ about $2.3$~ms, which is about $100$ times the $1130$ cycles of the FFT core. This sampler is therefore sized for area, not for throughput, and it dominates the signing time of our design. Reducing this cost would require several multipliers or a shorter polynomial, and was not attempted. We do not compare these figures with~\cite{pendyala25} or~\cite{karabulut}: the devices, the interfaces and the precision are different.
+
+\subsubsection{\texttt{SamplerZ}: R\'enyi-divergence analysis}\label{sec:renyi}
+The statistical distance of Table~\ref{tab:smp_dist} ($\approx 2^{-58}$) is not the quantity that the security argument of Falcon uses. A signing oracle makes $N=q_s\cdot 2n$ calls to the sampler ($q_s=2^{64}$ signatures, $2n$ samples each: $N=2^{74}$ for $n=512$, $2^{75}$ for $n=1024$), so a hybrid argument based on the statistical distance would need $N\cdot\mathrm{SD}\ll 1$, i.e.\ $\mathrm{SD}\ll 2^{-74}$, which $2^{-58}$ does not give. Following~\cite{braga} and the Falcon specification, we use the R\'enyi divergence instead, and compute it for the integer model.
+
+\paragraph{What is computed.} For a centre $r=r_{\mathrm{frac}}/2^{42}$ and a leaf value $\sigma'$, the output law $P$ of one call of the integer model is computed \emph{exactly} from integers: the $19$ weights of $z_0$ out of $2^{72}$, the sign bit, and the $38$ acceptance thresholds (functions \texttt{thr} and \texttt{law} of \texttt{renyi.py}), obtained with the same integer operations as \texttt{samplerz.v} (including the quantised $1/\sigma'$ word, from which $\sigma'_{\mathrm{eff}}=2^{64}/\texttt{isig}$ is recomputed). The unnormalised weights of the $38$ outputs are integers below $2^{142}$, summed without rounding; only the normalisation is evaluated, at $300$ bits. The ideal law $Q=D_{\Z,\sigma'_{\mathrm{eff}},r}$ is computed at $300$ bits. The function \texttt{thr} implements the two variants of the acceptance test: the saturating one (shift saturated at $63$) and the rejecting one of the paragraph ``The rejecting test'' below (rejection when the shift exceeds $63$, as in the RTL). For an order $a>1$,
+\[
+R_a(P\,\|\,Q)=\Big(\sum_z \frac{P(z)^a}{Q(z)^{a-1}}\Big)^{\frac1{a-1}},\qquad \varepsilon_{\max}=\max_z\Big(\frac{P(z)}{Q(z)}-1\Big).
+\]
+Only the direction $R_a(P\|Q)$ (model over ideal) is needed; it is finite since the support of $P$ ($z\in[-18,19]$ around $\lfloor\mu\rfloor$) is contained in that of $Q$ (the reverse divergence is infinite). The orders tested are $a\in\{2,3,4,5,6,8,12,16,24,32,48,64,96,128,192,256,512\}$. For each $\sigma'$ the figures below are the worst over $16$ centres: $r=0$, $r=1/2$, $r=1-2^{-42}$, $r=1/4$, $r=3/4$ and $11$ pseudo-random ones.
+
+\paragraph{How the divergence is used.} By multiplicativity, $N$ independent calls have divergence $R_a^{N}$, and by the probability-preservation property of the R\'enyi divergence~\cite{bai18}, an adversary that succeeds with probability $\epsilon$ against the real sampler succeeds with probability at least $\epsilon^{a/(a-1)}/R_a^{N}$ against the ideal one. If the ideal scheme offers $\lambda$ bits of security, the real one therefore offers at least $\lambda-\ell_a$ bits with
+\[
+\ell_a=\frac{\lambda}{a}+\frac{a-1}{a}\,N\log_2 R_a ,
+\]
+and we report $\min_a \ell_a$, which we call the \emph{loss} of the argument (not an attack). We take $\lambda=128$ for $n=512$ and $\lambda=256$ for $n=1024$, one attempt per signature, and independent calls with worst-case centres. For a perfect sampler $R_a=1$ and $\ell_a=\lambda/a$, which decreases with $a$: a large order is wanted, and it is usable as long as $N\log_2 R_a\ll 1$.
+
+\paragraph{Result.} Table~\ref{tab:renyi} gives the results for $n=512$. The divergence behaves in two completely different ways depending on $\sigma'$.
+\begin{table}[h]
+\centering
+\caption{R\'enyi analysis of the integer model, $n=512$ ($\lambda=128$, $N=2^{74}$), worst case over $16$ centres (\texttt{table.py}, output \texttt{table512.txt}). $\varepsilon_{\max}$: largest $P/Q-1$. Loss: $\min_a\ell_a$ in bits, optimal order in brackets. Right-hand block: the rejecting acceptance test described below.}
+\label{tab:renyi}
+\scriptsize\setlength{\tabcolsep}{4pt}\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{rrrrrrrr}
+\hline
+ & \multicolumn{5}{c}{saturating test} & \multicolumn{2}{c}{rejecting test}\\
+$\sigma'$ & $\varepsilon_{\max}$ & $\ln R_2$ & $\ln R_8$ & $\ln R_{64}$ & loss (bits) & $\varepsilon_{\max}$ & loss (bits)\\
+\hline
+1.2778 & $2^{25.0}$ & $5.9\!\times\!10^{-34}$ & $3.82$ & $15.8$ & $42.7$ (3) & $2^{-54.0}$ & $0.25$ (512)\\
+1.3000 & $2^{19.6}$ & $5.9\!\times\!10^{-35}$ & $0.151$ & $12.1$ & $32.0$ (4) & $2^{-53.8}$ & $0.25$ (512)\\
+1.3400 & $2^{10.6}$ & $2.9\!\times\!10^{-35}$ & $2.7\!\times\!10^{-20}$ & $5.83$ & $21.3$ (6) & $2^{-29.0}$ & $0.25$ (512)\\
+1.3800 & $2^{2.0}$ & $2.5\!\times\!10^{-35}$ & $9.9\!\times\!10^{-35}$ & $0.114$ & $5.3$ (24) & $2^{-28.7}$ & $0.25$ (512)\\
+1.3900 & $2^{-1.7}$ & $3.2\!\times\!10^{-35}$ & $1.3\!\times\!10^{-34}$ & $1.0\!\times\!10^{-33}$ & $1.0$ (128) & $2^{-28.6}$ & $0.25$ (512)\\
+1.3950 & $2^{-28.7}$ & $3.6\!\times\!10^{-35}$ & $1.4\!\times\!10^{-34}$ & $1.1\!\times\!10^{-33}$ & $0.25$ (512) & $2^{-28.7}$ & $0.25$ (512)\\
+1.4000 & $2^{-28.7}$ & $2.9\!\times\!10^{-35}$ & $1.2\!\times\!10^{-34}$ & $9.3\!\times\!10^{-34}$ & $0.25$ (512) & $2^{-28.7}$ & $0.25$ (512)\\
+1.5000 & $2^{-28.6}$ & $8.0\!\times\!10^{-35}$ & $3.1\!\times\!10^{-34}$ & $2.4\!\times\!10^{-33}$ & $0.25$ (512) & $2^{-28.6}$ & $0.25$ (512)\\
+1.6600 & $2^{-28.6}$ & $1.0\!\times\!10^{-29}$ & $1.5\!\times\!10^{-29}$ & $6.3\!\times\!10^{-29}$ & $0.25$ (512) & $2^{-28.6}$ & $0.25$ (512)\\
+1.8205 & $2^{-28.6}$ & $5.0\!\times\!10^{-25}$ & $5.2\!\times\!10^{-25}$ & $7.1\!\times\!10^{-25}$ & $0.31$ (512) & $2^{-28.6}$ & $0.31$ (512)\\
+\hline
+\end{tabular}
+\end{table}
+\begin{itemize}
+    \item For $\sigma'\ge 1.395$ the model is good: $\varepsilon_{\max}\approx 2.4\times 10^{-9}\approx 2^{-28.6}$, and this value is the rounding of the $72$-bit CDT, not of the acceptance threshold: the weight of $z_0=14$ is $244322622/2^{72}$, which is $2.38\times 10^{-9}$ (relative) above its ideal value $244322621.4/2^{72}$, and the extreme points of the table concerned are $z=-14$ and $z=15$. The loss is then only the unavoidable $\lambda/a$ term ($0.25$ bit at $a=512$; $0.5$ bit for $n=1024$). The largest $\ln R_a$ is reached for large $\sigma'$ ($\ln R_{64}=7.1\times 10^{-25}$ at $\sigma'=1.8205$), still $N\ln R_{64}\approx 0.013$; the loss there is $0.31$ bit (order $512$).
+    \item For $\sigma'<1.391$ the divergence is tiny for small orders but \emph{explodes} beyond an order that grows with $\sigma'$: the optimal order is $a=3$ at $\sigma'=1.2778$, $4$ at $1.30$, $6$ at $1.34$, $24$ at $1.38$ and $128$ at $1.39$, and the loss is $42.7$, $32.0$, $21.3$, $5.3$ and $1.0$ bits respectively ($n=512$). At $\sigma'=1.2778$, $\ln R_8=3.82$, i.e.\ $N\ln R_8\approx 7\times 10^{22}$: the bound is void from $a=8$ on, and $\varepsilon_{\max}=2^{25}$. (The statistical distance is the same, $2^{-58}$, for all $\sigma'$: it is blind to the problem.)
+\end{itemize}
+
+\paragraph{Mechanism.} The excess sits in the far tails. At $\sigma'=1.2778$, $r=0$, six candidates ($z\in\{-18,-17\}\cup\{16,\dots,19\}$) have a threshold equal to $1$ (acceptance probability $2^{-64}$), whereas their exact acceptance probability is far smaller. For $z=19$ the model gives $P=2^{-136.2}$ against $Q=2^{-161.2}$ (ratio $2^{25}$); for $z=18$, $2^{-128.6}$ against $2^{-144.8}$; for $z=17$, $2^{-121.4}$ against $2^{-129.4}$. The total excess mass is $\approx 2^{-121}$, irrelevant for the statistical distance, but $P^a/Q^{a-1}=P\,(P/Q)^{a-1}$ for $z=19$ equals $2^{-136.2+25(a-1)}$ and dominates $R_a$ as soon as $a\ge 7$. The cause is in the acceptance test: the shift is saturated, $s_e=\min(q,63)$, and \texttt{acc}${}>\!>63\in\{0,1\}$, so the acceptance probability cannot go below $2^{-64}$ (equal to $2^{-64}$ or $0$) while $x\ge 64\ln 2$ requires it to. This happens for the extreme candidate ($z_0=18$, $|z-r|=19$) as soon as
+\[
+\frac{19^2}{2\sigma'^2}-\frac{18^2}{2\sigma_0^2}\ \ge\ 64\ln 2
+\iff \sigma'\le \sigma'_c=\frac{19}{\sqrt{2\,(18^2/(2\sigma_0^2)+64\ln 2)}}\approx 1.391,
+\]
+in agreement with the scan of Table~\ref{tab:renyi} (defect still visible at $1.39$, with $\varepsilon_{\max}=0.30$; absent at $1.395$). The relative errors of Table~\ref{tab:smp_dist}, which only count the integers with $D\ge 2^{-40}$, are not of this origin: they are the rounding of the CDT ($-2.1\times 10^{-11}=2^{-35.5}$ for $z_0=13$, which is the value of the table at $\sigma'=1.8205$), so that the $2^{-64}$ resolution of the acceptance threshold suggested in the previous paragraph is \emph{not} what limits them.
+
+\paragraph{Real keys.} The range $\sigma'\le 1.391$ is not an extreme corner: Falcon leaf values go down to $\sigma_{\min}$, and the smallest leaves of our keys are between $1.28$ and $1.32$. We generated four keys with the key generation of \texttt{model/ccp\_sign\_model.py}, driven by the script \texttt{keys.py} (not distributed, see the paragraph ``Reproducibility'' below; seeds $0$, $1$, $2$ for $n=512$ and seed $0$ for $n=1024$), built their trees and collected the $n$ leaf values $\sigma'$ of each (files \texttt{leaves\_$n$\_$s$.json}). They come from the same generator as the keys of Section~\ref{sec:sign}, but we do not claim that they are the same keys. Table~\ref{tab:renyi_keys} gives, for every key, the total loss when each of the $2n$ samples of a signature is drawn at the $\sigma'$ of its own leaf (\texttt{realkeys.py}; per leaf, the worst over $8$ centres; the leaves with $\sigma'\ge 1.42$ are bounded by the value at $1.8205$, which is conservative).
+\begin{table}[h]
+\centering
+\caption{Loss of the R\'enyi argument on the leaves of keys generated by \texttt{keys.py} (worst case over $8$ centres per leaf; $\lambda=128$ for $n=512$, $\lambda=256$ for $n=1024$; optimal order in brackets; output \texttt{realkeys.txt}).}
+\label{tab:renyi_keys}
+\small\setlength{\tabcolsep}{4pt}\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{rrrrrrr}
+\hline
+$n$ & seed & leaves & $\min\sigma'$ & leaves with $\sigma'<1.391$ & loss, saturating & loss, rejecting\\
+\hline
+512 & 0 & 512 & 1.2817 & 126 ($25\,\%$) & $34.45$ (4) & $0.29$ (512)\\
+512 & 1 & 512 & 1.2918 & 107 ($21\,\%$) & $32.01$ (4) & $0.29$ (512)\\
+512 & 2 & 512 & 1.2900 & 132 ($26\,\%$) & $32.02$ (4) & $0.29$ (512)\\
+1024 & 0 & 1024 & 1.3202 & 160 ($16\,\%$) & $51.22$ (5) & $0.59$ (512)\\
+\hline
+\end{tabular}
+\end{table}
+Between $16\,\%$ and $26\,\%$ of the leaves are below $\sigma'_c$. With the saturating test, the R\'enyi argument then yields only $\lambda-34.5$ to $\lambda-32.0$, i.e.\ $93.5$ to $96.0$ bits, for $n=512$ and $\lambda-51.2\approx 204.8$ bits for $n=1024$, at the optimal order $a=4$ or $5$. Larger orders do not help: $\ln R_8$ is already $0.15$ at $\sigma'=1.30$ and grows when $\sigma'$ decreases ($3.82$ at $1.2778$, Table~\ref{tab:renyi}), and each of the three keys with $n=512$ has a leaf below $1.30$, which is called $2q_s=2^{65}$ times. This is a limitation of the \emph{proof technique} applied to this sampler, not an attack: the offending events have probability $\approx 2^{-121}$ per sample. But it is exactly the kind of deviation that the R\'enyi analysis is meant to exclude, and it means that a sampler with the saturating test cannot be plugged into the security argument of~\cite{braga} and of the specification for the full range of $\sigma'$.
+
+\paragraph{The rejecting test.} The sampler of this paper rejects the candidate when the shift would exceed $63$ ($q\ge 64$, i.e.\ forcing the threshold to $0$ instead of saturating the shift), which removes the floor. With the same code otherwise, $\varepsilon_{\max}$ drops to $2^{-54}$ at $\sigma'=1.2778$, the divergence is flat in $a$ (right-hand block of Table~\ref{tab:renyi}), and the loss on the real keys becomes $0.29$ bit for $n=512$ and $0.59$ bit for $n=1024$ (limited only by the largest order tested). The statistical distance is unchanged. This is implemented in the integer model (\texttt{continue} when the shift exceeds $63$) and in \repofile{samplerz.v}: a flag \texttt{rej}, set in the \texttt{FIX} state from the comparison $q\ge 64$, and the test \texttt{!rej \&\& (u64 < thr)} in the \texttt{CMP} state. It costs one flip-flop and one gate, no cycle, and does not change the number of random words requested per iteration. It also drops the $<2^{-64}$ tail mass of the ideal law, which has no effect on $R_a(P\|Q)$.
+
+What was checked: (i) on $2\times 10^5$ random streams of $8$ words, the rejecting and the saturating models give identical outputs and consumption (the two differ only on tail candidates, of probability $\approx 2^{-64}$); (ii) candidates with $z_0\in\{16,17,18\}$ at $\sigma'=1.2778$ and Bernoulli word $0$ are accepted by the saturating model and rejected by the rejecting one; (iii) on $20000$ random candidates the rejecting model accepts exactly when the threshold of the rejecting test exceeds the Bernoulli word. (iv) the RTL, simulated with the self-checking testbench \texttt{tb\_samplerz.v} on $3072$ golden vectors from the model ($3000$ random, $72$ directed at the tail), reproduces the sample and the number of random words consumed on all of them (Section~\ref{sec:samplerz-eval}). (v) The R\'enyi computation was done twice, with two sets of scripts written independently of each other; the second set is the one of the repository and produced Tables~\ref{tab:renyi} and~\ref{tab:renyi_keys}. The acceptance threshold computed by \texttt{renyi.py} agrees with the decision of both models on $40000$ random candidates (control at the end of the file), and the two sets agree on the losses ($42.7$, $32.0$, $21.3$, $5.3$ bits at $\sigma'=1.2778$, $1.30$, $1.34$, $1.38$ for the saturating test; $0.25$ bit, order $512$, at every $\sigma'$ tested between $1.2778$ and $1.66$ and $0.31$ bit at $1.8205$ for the rejecting one) and on $\varepsilon_{\max}=2^{25.0}$ at $1.2778$; the small values of $\ln R_2$ and $\ln R_8$ (of the order of $10^{-35}$) of the first set differ from those of Table~\ref{tab:renyi} by up to about $30\,\%$, with no effect on the losses. With the rejecting test the loss on the generated keys is the $\lambda/a$ floor at the largest order tested ($0.29$ bit for $n=512$, $0.59$ bit for $n=1024$).
+
+\paragraph{Limits of this analysis.} (i) Only $16$ centres per $\sigma'$ (and $8$ per leaf) were tested out of $2^{42}$; the divergence depends weakly on $r$ (the worst case was $r=0$ for the statistical distance), but this is not a proof for all $r$. (ii) The centre and $\sigma'$ are assumed exact: the errors of the rest of \texttt{ffSampling}, which are the object of the $m$-budget analysis of~\cite{braga}, are \emph{not} included, and they add to the divergence; only the quantisation of $1/\sigma'$ to $Q_{0.64}$ is. (iii) The parameters $q_s=2^{64}$, $2n$ samples per signature, $\lambda$, and the absence of rejected attempts are assumptions; the loss grows linearly with $N$. (iv) The argument covers the sampler only, not the Gaussian key generation, nor side channels. (v) The computation is exact for the \emph{model}; the RTL is bit-exact against the model on $3072$ vectors (Section~\ref{sec:samplerz-eval}), not on all inputs. (vi) The loss is the one of a proof technique with the assumptions (iii), not a measure of the security of the scheme.
+
+\paragraph{Reproducibility.} The scripts of this analysis were run by the authors and the numbers of Tables~\ref{tab:renyi} and~\ref{tab:renyi_keys} are their outputs, but they are \emph{not} distributed in the code repository at the time of writing (Appendix~\ref{app:rtl}): the repository has no \texttt{renyi/} folder. They are \texttt{renyi.py} (output law of the integer model, ideal law, divergences and loss; the end of the file is the control of the threshold against the models), \texttt{table.py} and its output \texttt{table512.txt} (Table~\ref{tab:renyi}), \texttt{keys.py} (key generation and extraction of the leaves, e.g.\ \texttt{python keys.py 512 0}), \texttt{realkeys.py} and its output \texttt{realkeys.txt} (Table~\ref{tab:renyi_keys}), and the four leaf files \texttt{leaves\_$n$\_$s$.json}. What the repository does contain is what they import: \texttt{model/ccp\_sign\_model.py} (CDT, polynomial coefficients and constants of the integer sampler) and the key files \texttt{model/keys/*.pkl}; the exact acceptance test, with and without the \texttt{rej} correction, is in \texttt{RTL/samplerz.v}. The control of \texttt{renyi.py} also needs the model with the saturating test, in a separate directory. The Table~\ref{tab:renyi} and Table~\ref{tab:renyi_keys} figures can therefore not be regenerated from the repository alone; we state this as a limitation of the artefact.
+
+\subsubsection{\texttt{ffSampling}: verification, statistics and cost}\label{sec:ffs-eval}
+\paragraph{The test tree is synthetic.} The RTL simulations of this section use no Falcon key: NTRU key generation is not implemented in hardware, and real keys, generated in software, are used only by the model of Section~\ref{sec:sign}. For the tests, a $2\times 2$ polynomial matrix $B$ is drawn in the FFT domain (one random matrix $I+\varepsilon N_j$ per point, $N_j$ Gaussian), its Gram matrix is decomposed by the recursive $\mathrm{ffLDL}^*$ of the specification (written in float64 for this purpose), the leaf values $\sigma'$ are scaled so that the largest one is $1.78$ (on the trees tested the smallest ones are between $1.29$ and $1.78$, in the range $[\sigma_{\min},\sigma_0]$ of the sampler), the polynomials $\ell_{10}$ are quantised to $Q_{2.62}$ and the values $1/\sigma'$ to $Q_{0.64}$. The target is random. This tree has the structure and the numerical range of a Falcon tree, but it is not the tree of a Falcon key. Its $|\ell_{10}|$ stays near $\varepsilon$; real keys reach $14$--$24$ (Section~\ref{sec:sign}).
+\paragraph{Bit-exactness.} The RTL module was simulated (Icarus Verilog) for $n=16$, $32$ (three random trees and targets each) and $512$ (one), (trees with $\varepsilon=0.12$) with the same random words as a fixed-point Python model that executes the recursion of Algorithm~11 with the same integer operations (split, merge, combination, sampler): all $16$, $32$ and $512$ words of $(z_0,z_1)$ are identical, the two models consume the same random words ($57$, $61$, $47$ for $n=16$; $119$, $130$, $95$ for $n=32$; $1750$ for $n=512$, i.e.\ $1.71$ rejection iterations per sample) and no overflow flag is raised. For $n=512$ a signature takes $253465$ cycles from \texttt{start} to \texttt{done}, of which about $113000$ ($45\,\%$) are spent in the sampler (from the law $8+60\cdot\mathrm{it}$ per sample) and the rest in the vector operations and the memory accesses.
+\paragraph{Statistics of the output.} For a sampled $z$, the vector $v=(t-z)B$ must have the norm of a discrete Gaussian of parameter $\sigma_{\mathrm{sig}}$, i.e.\ $\|v\|^2\approx 2n\sigma_{\mathrm{sig}}^2$ (computed by Parseval from the FFT-domain values). With the fixed-point model and a tree with $\varepsilon=0.2$, the ratio $\|v\|^2/(2n\sigma_{\mathrm{sig}}^2)$ is $1.003\pm 0.012$ over $240$ samples for $n=32$ and $1.013\pm 0.010$ over $20$ samples for $n=512$ (standard error of the mean). As a control, if the combination $t_0'=t_0+(t_1-z_1)\ell_{10}$ is skipped, the ratio is $1.177$ for $n=512$, so the statistic is sensitive to an error of the algorithm. An independent float64 implementation of Algorithm~11 (complex arithmetic, same integer sampler, centres rounded to $Q_{22.42}$ at the leaves) returns exactly the same integers as the fixed-point model on all $240+20$ samples, which validates the fixed-point arithmetic of the split, the merge and the combination (not the integer sampler, which is common to both).
+\paragraph{Cost.} Table~\ref{tab:ffs_cost} gives the cost of the module for $n=512$ (Yosys, $7$-series; nextpnr, ECP5-85F, out of context, one seed). The memories are $2048$ words of $128$ bits (working) and $2816$ words (tree), i.e.\ $608$~kbit. At $51$~MHz a signature takes about $5$~ms; this is the \texttt{ffSampling} part only: the hash, the target computation and the compression are not included.
+\begin{table}[h]
+\centering
+\caption{Cost of the \texttt{ffsampling} module, $n=512$. $\mathrm{TF}=62$ for $\ell_{10}$ (the module alone, on synthetic trees); the $Q_{6.58}$ variant is part of the complete signer, whose synthesis is in Table~\ref{tab:top_cost}.}
+\label{tab:ffs_cost}
+\small\setlength{\tabcolsep}{3pt}
+\begin{tabular}{lrrrr}
+\hline
+Target & LUT & FF & Multipliers & Block RAM\\
+\hline
+7-series (Yosys) & 6587 & 5340 & 65 DSP48E1 & 38 RAMB18E1\\
+ECP5 (nextpnr, TRELLIS\_COMB) & 11603 & 9112 & 65 MULT18X18D & 42 DP16KD\\
+\hline
+\end{tabular}
+\end{table}
+After place-and-route the maximum frequency is $51.0$~MHz (one seed); the critical path is in the multiplier of the sampler, not in the new logic.
+
+\paragraph{Not measured at this stage.} The module of this section was simulated on synthetic trees only; the simulation on a real-key tree, the generator of random words, the top-level controller and the signing blocks are the subject of Sections~\ref{sec:sign} and~\ref{sec:top}. What remains out of scope for the whole paper: a R\'enyi bound that includes the errors of the centres and of $\sigma'$, a faster sampler and a faster data path; a Vivado implementation on a Xilinx device (post-place-and-route resources and frequency); power; side-channel behaviour; and a comparison with a floating-point core on the same device with the same tool flow. We make no claim on these quantities.
+
+\subsection{From \texttt{ffSampling} to a signature: model, findings and unsimulated blocks}\label{sec:sign}
+
+\paragraph{Scope and status.}
+Section~\ref{sec:ffs-eval} stopped at \texttt{ffSampling} on a synthetic tree. This section adds the rest of the signing flow on real keys.
+The evidence has three levels, which we state first. (i) The flow is executed by a Python model
+(\texttt{ccp\_sign\_model.py}, extended by \texttt{hw\_model.py}) whose arithmetic operations are the integer operations of the RTL
+(forward and inverse butterfly with a single rounding, the FFT schedule of \texttt{fft\_core}, split and merge,
+the combination, the integer SamplerZ of Section~\ref{sec:sampler}). Section~\ref{sec:top} shows that the RTL of the complete signer reproduces this model bit for bit,
+end to end, for $n=16$, $64$ and, on a real key, $n=512$. The model runs on $5$ keys for $n=512$ and $2$ keys for $n=1024$ reported below are model runs; the RTL simulation covers one real Falcon-512 key.
+(ii) Key generation (NTRUGen, bignum NTRUSolve with Babai reduction) is software; its Gaussian is a rounded
+float64 Gaussian, not the integer sampler of the specification, which is irrelevant for the datapath but means
+the keys are not reference keys. The keys satisfy $fG-gF=q$, the two Gram--Schmidt norm conditions and
+$|F_j|,|G_j|\le 127$. (iii) Two verifiers are used. The first is our own implementation of the specification's verification
+(hash to point, decompression with the checks of the specification, $s_1=c-s_2h \bmod q$ through an NTT,
+norm bound); it shares the hash-to-point function with the signer and computes $s_1$ independently of the datapath.
+The second is the Falcon verification of PQClean, an independent implementation (Python package \texttt{pqcrypto} $0.3.4$, \texttt{falcon-padded-512} and \texttt{falcon-padded-1024}): it receives the public key $h$ in the standard encoding
+(header byte, $14$-bit packing) and the signature in the padded format ($666$ and $1280$ bytes). It needs no secret and therefore does not require reference keys; it has not been run on the NIST known-answer tests of our keys, which do not exist.
+
+\paragraph{Flow.} With $m=n/2$ complex points and $c$ the hash of nonce$\|$message:
+\begin{enumerate}
+\item $c'_j=c_j-6144$ is loaded as $(c'_j,c'_{j+m})\cdot 2^{42}$ and transformed by the forward FFT of the core.
+\item Target: $t_0=\tau_0+w_{t0}\,\hat c'$, $t_1=\tau_1+w_{t1}\,\hat c'$, with $w_{t0}=-\widehat F/q$,
+$w_{t1}=\widehat f/q$ (both of modulus $<2$, hence representable in $Q_{2.62}$) and the constants
+$\tau_{0,1}=6144\,w_{t0,t1}\,\widehat{(1+x+\dots+x^{n-1})}$. This is one forward butterfly per point with
+$A=\tau$, $B=\hat c'$, $w=w_t$, only $X$ being used.
+\item \texttt{ffSampling} (Section~\ref{sec:ffs}), giving $z_0,z_1$ in $Q_{22.42}$.
+\item $x_i=t_i-z_i$; $s_2'=-(x_0 \widehat f+x_1\widehat F)2^{-SC}$ and $s_1'=(x_0\widehat g+x_1\widehat G)2^{-SC}$ with
+$SC=11$, as two chained butterflies (first $A=0$, then $A$ = first result), the twiddle being the scaled FFT of the
+secret polynomial; then one inverse FFT each (the per-stage halving of the core is kept).
+\item Rounding $s=\lfloor r/2^{42-SC}+\tfrac12\rfloor$, squared-norm test against $\lfloor\beta^2\rfloor$, compression of $s_2$;
+on failure a new nonce is drawn.
+\end{enumerate}
+The whole flow therefore needs no operator other than the bidirectional butterfly, the sampler and the memories
+already present.
+
+\paragraph{Finding 1: the tree format must be wider than $Q_{2.62}$.}
+On real keys the polynomials $\ell_{10}$ reach large moduli. Table~\ref{tab:l10} gives the maximum over each tree.
+The synthetic trees of Section~\ref{sec:ffs-eval} ($\varepsilon=0.12$) had $|\ell_{10}|$ close to $\varepsilon$ and hid this.
+With $\ell_{10}$ in $Q_{2.62}$, $|\ell|<2$ the 64-bit words wrap (231 of the 2816 words of the first
+key); in the model no signature passes the norm test within 40 attempts (0/10). With $\ell_{10}$ in $Q_{6.58}$
+($|\ell|<32$) every signature of Table~\ref{tab:sig} is accepted. This requires the combination mode of the
+butterfly to round with a shift of 58 instead of 62 (a static select on the shift and on the rounding constant
+$2^{57}$ in forward mode; $\mathrm{TF}$ is $62$ in the FFT mode). The RTL implements it (an input \texttt{cmb} and a parameter \texttt{TC}=\texttt{LSH}=58 of the bidirectional butterfly, driven by the combination jobs of \texttt{ffsampling});
+Its area is not isolated: it is part of the synthesis of the complete signer (Table~\ref{tab:top_cost}). The margin is thin for $n=1024$ (24.1 against 32), so
+a range check of the tree at load time is advisable.
+
+\paragraph{Finding 2: the hash target reaches the limit of $Q_{22.42}$.}
+The root of $x^n+1$ closest to 1 gives $\hat c$ a deterministic part of modulus about $6144/\sin(\pi/2n)\approx 2.0\cdot10^6$ for $n=512$,
+that is the limit $2^{21}$ of $Q_{22.42}$. With the unreduced $c$, one signature out of 20 in a first run failed verification with the sticky overflow flag raised;
+we attribute it to this range (the cause was not isolated further). Centring ($c-6144$) and adding the constant back inside the pointwise
+multiplication removes the failure (no failure, no flag, over the 290 signatures of Table~\ref{tab:sig} for $n\ge 512$): $\max|\hat c'|=2^{17.9}$ for $n=512$ and $2^{18.3}$ for $n=1024$ on the messages tested.
+
+\paragraph{Finding 3: scale of the secret FFT.}
+$|\widehat f|,|\widehat g|,|\widehat F|,|\widehat G|$ reach 3467 on the keys tested, while $Q_{2.62}$ twiddles are limited to 2;
+the scale $2^{-SC}$, $SC=11$ (limit 4096), is sufficient on all keys tested and costs nothing in the output precision
+($2^{-31}$ absolute). Larger keys would need $SC=12$.
+
+\begin{table}[t]\centering\caption{Ranges observed on real keys (model).}\label{tab:l10}
+\begin{tabular}{lcccc}\hline
+$n$ & keys & $\max|\ell_{10}|$ per key & $\max|\widehat{(f,g,F,G)}|$ & $\sigma'$ range\\\hline
+16 / 64 / 128 & 1 each & 1.27 / 4.19 / 7.71 & 165 / 499 / 757 & 1.23--1.71\\
+512 & 5 & 14.6, 15.5, 14.8, 18.0, 15.8 & 1888--2672 & 1.28--1.74\\
+1024 & 2 & 24.1, 21.3 & 3042, 3467 & 1.30--1.78\\\hline
+\end{tabular}\end{table}
+
+\begin{table}[t]\centering\caption{Signatures produced by the model and accepted by our own verifier ($\ell_{10}$ in $Q_{6.58}$, $SC=11$); the PQClean verification of $100$ ($n=512$) and $20$ ($n=1024$) further signatures is given below.}\label{tab:sig}
+\begin{tabular}{lcccc}\hline
+$n$ & signatures accepted & datapath ovf flag & attempts / sig. & iterations / sample\\\hline
+16 & 100/100 & 0 & 1.22 & 1.751\\
+64 & 100/100 & 0 & 1.05 & 1.741\\
+128 & 50/50 & 0 & 1.00 & 1.747\\
+512 (5 keys) & 250/250 & 0 & 1.00 & 1.735--1.740\\
+1024 (2 keys) & 40/40 & 0 & 1.00 & 1.735--1.737\\\hline
+\end{tabular}\end{table}
+The ratio $\|(s_1,s_2)\|^2/(2n\sigma_{sig}^2)$ has mean 0.96--1.00 for $n\ge 64$ (0.89 for $n=16$); for accepted signatures its maximum is 1.09 for $n=512$ and 1.07 for $n=1024$, and reaches the acceptance bound 1.21 for $n=16$ and $64$. The float64 implementation of Algorithm~11 (same integer sampler, same random words, centres
+rounded to $Q_{22.42}$, quantised tree) returns exactly the same integer vectors as the fixed-point model on 20/20 targets of
+a real $n=512$ tree, which validates the split, merge and combination arithmetic on real data (not the sampler, which
+is common). For the 1024 sampler calls of one signature the model consumed 1758 random words (1.717 per call); with the
+cycle law of Section~\ref{sec:sampler} this gives $8\cdot1024+60\cdot1758=113\,672$ sampler cycles, an arithmetic consequence of the
+measured iteration count and not a new simulation.
+
+\paragraph{Independent verification of the model.} We generated $20$ signatures on each of the $5$ keys of $n=512$ and $10$ on each of $2$ keys of $n=1024$ (random messages of $0$--$199$ bytes, random seeds), and passed them to the PQClean verification:
+$100/100$ and $20/20$ are accepted, with $1.00$ attempt per signature; flipping one bit of the signature makes the verification fail in all $120$ cases. The signatures have the padded sizes ($666$ and $1280$ bytes), which also confirms that our compression format is the one of the specification.
+
+\subsection{The complete signer: RTL, simulation and synthesis}\label{sec:top}
+
+\paragraph{Architecture.} The signer \texttt{falcon\_sign.v} (file \repofile{falcon\_sign.v} of the code repository, Appendix~\ref{app:rtl}) connects the blocks of the previous sections with a sequencer; it follows the flow above, one attempt after the other, with at most $8$ attempts.
+\begin{itemize}
+\item \emph{Two butterflies only.} The butterfly of \texttt{fft\_core} performs the forward and inverse FFTs and, through a new operand port (\texttt{ext\_*}, active only when the core is idle), the point-wise steps: the two targets (one operation each per point) and the four chained products of the signature (two operations per output and point); the butterfly inside \texttt{ffsampling} is unchanged. We did not share a single butterfly between the two, so the design has $2\times 48$ DSP for the butterflies plus $17$ for the sampler ($113$ expected, $114$ DSP48E1 after synthesis).
+\item \emph{Memories.} The FFT memory holds $\widehat{c}'$, then $t_0$ (it is overwritten in place, because the combination of \texttt{ffSampling} overwrites $t_0$ in the working memory while $x_0=t_0-z_0$ needs the original), then $s_2'$ and $s_1'$ one after the other for the inverse FFT. $s_2'$ and $s_1'$ are computed point by point and written in place of $z_0$ and $z_1$ in the working memory of \texttt{ffsampling}, which required two extra select bits on its external ports. Eight key memories ($\tau_{0,1}$, $w_{t0,t1}$ and the scaled FFTs of $f,F,g,G$) of $m$ words of $128$ bits are read in parallel with the same address. The message ($\le 1$~KiB) is held in a buffer, because a new attempt hashes it again with a new nonce; the signature is assembled in a $2$~KiB byte memory, and the compressed bytes are written as they are produced and the rest is zero-filled.
+\item \emph{One SHAKE-256 engine} (\texttt{sha3\_unit.v}, one Keccak round per cycle) is used in three exclusive ways: (1) the hash to point, with a byte-stream absorb of any length (rate $136$, padding \texttt{0x1F}/\texttt{0x80}) and the rejection $t<5q$; (2) the nonce, the $40$ first bytes of SHAKE-256$(\mathit{seed}\,\|\,\texttt{0x01}\,\|\,\mathit{attempt})$; (3) the random words of \texttt{SamplerZ}, in counter mode: block $k$ is SHAKE-256$(\mathit{seed}\,\|\,\texttt{0x02}\,\|\,k)$ and its $126$ first bytes give seven words of $137$ bits. A block is refilled ($24$ cycles) as soon as its seventh word is taken, which the sampler ($\ge 68$ cycles per request) hides completely. The generator needs no stored state beyond the seed and a counter, which is why the same Keccak state can be reused by the hash. The counter-mode generator is \emph{not} the ChaCha20 of the Falcon reference code; the distribution of the signatures does not depend on this choice as long as the generator is a secure one, but we make no security claim on it, nor on the origin of the $256$-bit seed, which the host supplies.
+\item \emph{Post-processing} (\texttt{sig\_post2.v}), two passes: $s_2$ in coefficient order (range check $|s_2|\le 2047$, compression, norm), then $s_1$ (norm). There are two passes because $s_1$ and $s_2$ do not come out of the single inverse FFT together. The drain of the compression buffer has a fixed latency of four cycles per coefficient (Timing paragraph below).
+\end{itemize}
+The model (\texttt{hw\_model.py}) follows three conventions of the RTL: the nonce and the random words come from the generator above instead of a Python generator; after each \texttt{ffSampling} the random stream restarts at the next unused block; and compression rejects $|s_2|>2047$, which the specification also does.
+
+\paragraph{Verification.} Table~\ref{tab:top_tests} summarises the simulations (Icarus Verilog $12$, one Verilog test bench, key image, message and seed produced by the Python model, signature compared byte by byte). The case with two attempts ($n=16$) exercises the retry path (new nonce, new hash, continuation of the random stream), which was not exercised on $n=512$. For the real key of $n=512$, the $666$ bytes produced by the RTL were also given to the PQClean verification: accepted; the same signature with one bit flipped: rejected.
+\begin{table}[t]\centering\caption{Simulation of the complete signer. ``Identical'': all bytes of the signature equal those of the model.}\label{tab:top_tests}
+\small\setlength{\tabcolsep}{3pt}
+\begin{tabular}{p{5.2cm}p{6.5cm}}\hline
+Test & Result\\\hline
+\texttt{sha3\_unit} vs.\ \texttt{hashlib} SHAKE-256 ($9$ cases: messages of $0$--$300$ bytes, $n\le 512$) & hash to point, nonce and $20$ random words ($3$ blocks): no difference\\
+Signature, $n=16$, messages of $0$, $135$, $300$ bytes (3 cases) & identical, $1$ attempt\\
+Signature, $n=16$, $135$ bytes, retry case & identical, $2$ attempts\\
+Signature, $n=64$, $41$ bytes & identical, $1$ attempt\\
+Signature, $n=512$, real key, $100$ bytes & identical ($666/666$ bytes), $1$ attempt, overflow flag $0$; accepted by PQClean\\\hline
+\end{tabular}\end{table}
+
+\paragraph{Cycles.} For the real key of $n=512$ the signature takes $277\,827$ cycles from \texttt{start} to \texttt{done} (Table~\ref{tab:top_cycles}). The \texttt{ffSampling} represents $92\,\%$, the data movement and the point-wise steps outside it $7.8\,\%$ ($21\,635$ cycles). These outside steps were written sequentially (about $16$ cycles per point for the targets, $32$ for the signature products) and could be pipelined across points; we did not do it. The hash costs $1040$ cycles for a $100$-byte message (two cycles per message byte, plus one permutation per $136$ bytes and the rejection of $6\,\%$ of the candidates). The \texttt{ffSampling} figure includes the start of the generator ($26$ cycles); it differs from the $253\,465$ cycles of Section~\ref{sec:ffs-eval} because the tree and the random words are those of a real key, not of the synthetic one.
+\begin{table}[t]\centering\caption{Cycles of one signature, $n=512$, real key, $100$-byte message, one attempt (RTL simulation).}\label{tab:top_cycles}
+\small
+\begin{tabular}{lrr}\hline
+Phase & cycles & share\\\hline
+nonce & 26 & 0.01\,\%\\
+hash to point (absorb, squeeze, rejection) & 1\,040 & 0.4\,\%\\
+load of $c-6144$ into the FFT memory & 257 & 0.1\,\%\\
+forward FFT & 1\,132 & 0.4\,\%\\
+targets $t_0,t_1$ & 4\,096 & 1.5\,\%\\
+\texttt{ffSampling} (with the start of the generator) & 256\,192 & 92.2\,\%\\
+$s_2'$, $s_1'$ (four butterfly operations per point) & 8\,192 & 2.9\,\%\\
+copies, two inverse FFTs & 2\,778 & 1.0\,\%\\
+norm and compression (two passes) & 4\,101 & 1.5\,\%\\
+decision, zero fill & 11 & ---\\\hline
+Total (including $2$ initial cycles) & 277\,827 & 100\,\%\\\hline
+\end{tabular}\end{table}
+
+\paragraph{Synthesis and place-and-route.} Table~\ref{tab:top_cost} gives the logic synthesis of the whole signer for $n=512$ (Yosys $0.33$, default flows \texttt{synth\_xilinx} for 7-series and \texttt{synth\_ecp5}; the simulation-only phase counters are removed by the synthesis). The $7$-series figure counts the LUT$1$ to LUT$6$ cells; the $3529$ \texttt{MUXF7} and $751$ \texttt{MUXF8} cells are not counted in it. For ECP5 the \texttt{LUT4} count does not include $18\,361$ \texttt{PFUMX} and $9\,108$ \texttt{L6MUX21} cells that the flow uses for wide multiplexers. The signer is much larger than the \texttt{ffSampling} alone ($6587$ LUT on 7-series, Table~\ref{tab:ffs_cost}); we did not break the area down by module, so we do not know how it divides between the SHAKE engine (a $1600$-bit state with byte-wise access), the sequencer, the key memories and the data registers. The memories are the dominant block-RAM users ($608$~kbit for the tree and the working memory, the key memories, the FFT memory).
+\begin{table}[t]\centering\caption{Logic synthesis of the complete signer, $n=512$ (Yosys $0.33$, no place-and-route unless stated).}\label{tab:top_cost}
+\small\setlength{\tabcolsep}{3pt}
+\begin{tabular}{lrrrr}\hline
+Target & LUT & FF & Multipliers & Block RAM\\\hline
+7-series (Yosys) & 28\,710 & 11\,886 & 114 DSP48E1 & 42 RAMB18E1 + 20 RAMB36E1\\
+ECP5 (Yosys) & 57\,525 LUT4 & 19\,911 & 115 MULT18X18D & 90 DP16KD\\\hline
+\end{tabular}\end{table}
+\paragraph{Place-and-route.} nextpnr-ecp5 $0.6$ (ECP5-85F, \texttt{CABGA381}, speed grade $6$, out of context, target $50$~MHz, one seed) placed the signer, which uses $67\,893$ of the $83\,640$ \texttt{TRELLIS\_COMB} ($81\,\%$). The routing, which is slow on this design, had not finished when this paper was prepared (about $38\,\%$ of the connections routed). The only frequency available is the estimate printed after placement, $21.5$~MHz, which uses estimated and not routed delays: it is indicative, it fails the $50$~MHz target, and it is lower than the $51$~MHz of \texttt{ffsampling} alone (Section~\ref{sec:ffs-eval}), so the critical path of the signer is not the sampler multiplier alone; we did not analyse it. At this estimate a signature would take about $12.9$~ms; we do not claim this figure, and we make no claim of throughput or of maximum frequency for the signer.
+
+\paragraph{Timing behaviour and hardening (v11).}\label{sec:timing} We reviewed the control flow of the RTL for dependences on secret or unpublished data. The schedules and addresses of \texttt{fft\_core}, \texttt{ffs\_cursor}, \texttt{ffsampling} (outside the sampler) and of the sequencer of \texttt{falcon\_sign} are driven by counters only. In \texttt{samplerz} the table lookup is a set of parallel comparisons and each iteration lasts $60$ cycles; the number of iterations is random, with a law that does not depend on the output (Section~\ref{sec:sampler}), as in the Falcon specification. The number of attempts of a signature is observable through its duration, as in the specification. One dependence was found and removed. In the first version of \texttt{sig\_post2.v}, the drain of the bit buffer after each coefficient of $s_2$ took one to four cycles depending on the length of its code word, so the duration of the $s_2$ pass depended on the coefficients. For an accepted signature $s_2$ is public, but for an attempt rejected by the norm test it is never published, and its compression time would reveal information on it. The drain now takes exactly four cycles per coefficient (three byte slots, idle when there is nothing to emit, and one exit slot; the buffer holds fewer than $8$ bits before a coefficient and a code word has at most $24$ bits). A dedicated test bench (\texttt{tb\_post\_timing.v}, $400$ random passes of $64$ coefficients with amplitudes from $5$ to $3000$, the latter out of the compression range) compares the new module with the previous one: compressed bytes, byte count and the two flags are identical, the duration of a pass is $322$ cycles for every pass (against $202$ to $271$ for the previous module when the coefficients are fed back to back; with the input pace of the signer, one coefficient every four cycles, the previous module takes $258$ cycles for small coefficients and $267$ to $282$ only for the classes with very large coefficients, which real signatures practically never contain). The complete signer was re-simulated: the signatures are identical to the model for $n=16$ ($73/73$ bytes), $n=16$ with a retry ($2$ attempts, $73/73$; the post-processing takes $150$ cycles per attempt, $300$ in total), and $n=64$ ($145/145$). The cost is about one cycle per coefficient: $6034\to 6051$ cycles for $n=16$ and $29\,451\to 29\,516$ for $n=64$. The dependence is therefore real at module level but largely hidden by the pacing of the signer: on the three real $n=512$ signatures below the previous module took $4101$ cycles in all three cases, so we observed no timing difference on honest signatures; the fixed drain removes the dependence by construction, at the price of one more cycle per coefficient of $s_2$. The complete signer was also simulated for $n=512$ with the new post-processing and the masked Keccak engine of the next paragraph, on the three real keys of the repository and messages of $0$, $100$ and $300$ bytes (Verilator~5.020; it reproduces the Icarus cycle count exactly for $n=16$). The three signatures are identical to the model ($666/666$ bytes each, $1$ attempt, overflow flag $0$) and accepted by the PQClean verification, and a flipped bit is rejected in each case. The signatures take $278\,628$, $274\,360$ and $278\,122$ cycles; the post-processing takes $4614$ cycles in all three. For the $100$-byte message the cost of both changes, against the $277\,827$ cycles of Table~\ref{tab:top_cycles}, is $801$ cycles ($0.3\,\%$): $513$ in the post-processing, $240$ in the hash to point, $24$ in the nonce and $24$ at the start of ffSampling.
+
+\emph{What this does not give.} This is a property of the timing of the control flow only. Apart from the masked Keccak engine described below, the design has no protection against power or electromagnetic analysis: the registers of the sampler ($z_0$, the candidate, the acceptance threshold), the shared multiplier, and the products by the key in the point-wise steps are not masked, and no leakage evaluation (e.g.\ TVLA or correlation analysis) was done. We therefore make no claim of side-channel resistance beyond the timing property above and the masked Keccak engine described next, whose own limits are listed there. A random order of the independent point-wise iterations and a masked sampler are the natural next steps.
+
+\paragraph{First-order masked Keccak (v11).}\label{sec:mkeccak} The SHAKE-256 engine absorbs the $256$-bit secret seed at every block of the counter-mode generator (Section~\ref{sec:top}), so its state is a classical target of power analysis. \texttt{sha3\_unit\_m.v} replaces \texttt{sha3\_unit.v} in the signer with the same ports. The Keccak state is held as two Boolean shares. Theta, rho and pi are linear and act on each share; chi uses one domain-oriented (DOM-independent) AND per output bit with a fresh random bit, $1600$ per round, and a register stage between the cross-domain terms and the output; iota is added to one share. A round therefore takes two cycles ($48$ per permutation instead of $24$). The block-mode load \textit{seed}$\|$\textit{dom}$\|$\textit{ctr} is split with a fresh mask; the public bytes of the hash mode are XORed into one share only; the shares are recombined only in the output states and the recombined value is forced to zero elsewhere. Verification: hash to point, nonce and the first $20$ random words agree with \texttt{hashlib} SHAKE-256 on seven cases (messages of $0$ to $300$ bytes, up to $512$ coefficients); the signatures of the complete signer are identical to the model for $n=16$ ($6123$ cycles), $n=16$ with a retry ($13\,962$) and $n=64$ ($29\,588$), i.e.\ about $72$ more cycles per attempt than with the unmasked engine. the $n=512$ simulations are those of the previous paragraph and the area was not measured; the masked round adds roughly $8000$ flip-flops (doubled state and four $1600$-bit stage registers) and needs $1600$ random bits per cycle. \emph{Limits.} (i) The mask source (\texttt{mask\_src.v}, $25$ xorshift generators) is a placeholder, not a true random number generator; a deployed design needs a TRNG. (ii) The seed enters the engine and sits in the signer unshared, so its loading is not protected (changed in version~12, next paragraph). (iii) The random words leave the engine recombined and are consumed by the unmasked sampler. (iv) The argument is the first-order DOM argument, without formal composition proof, without leakage evaluation, and with no protection against higher-order attacks.
+
+\paragraph{Hardened masked Keccak and shared seed (v12).}\label{sec:mkeccak2} Version~12 replaces \texttt{sha3\_unit\_m.v} in \texttt{falcon\_sign} by \texttt{sha3\_unit\_m2.v}, which has the same function and the same durations ($1$ cycle for the load, $48$ per permutation, $49$ for a refill) and three structural changes. (1) The seed enters as two Boolean shares (\texttt{seed0}, \texttt{seed1}, with $\textit{seed}=\textit{seed0}\oplus\textit{seed1}$); the load is $st_0=\{\textit{seed0},\textit{public}\}\oplus m$ and $st_1=\{\textit{seed1},0\}\oplus m$ with a fresh mask $m$, so the clear seed exists neither on a port nor in a register of the engine. In the signer the port \texttt{seed} is replaced by \texttt{seed0} and \texttt{seed1} and the register \texttt{seed\_r} by two registers, held for the whole signature because the generator reloads the seed at every refill. (2) The shares are recombined only for the bytes that leave the engine ($40$ bytes of nonce, the $18$-byte word served to the sampler, the public squeezed bytes of the hash to point), and the gating is applied to the shares \emph{before} the XOR; in \texttt{sha3\_unit\_m.v} the XOR of the whole state was computed in every cycle and then ANDed with the enable, so the unmasked state toggled on that node during every permutation. \texttt{keep} attributes are added on the gated nodes; their survival after synthesis was not verified. (3) The generator words are selected per share before recombination. The other modules (\texttt{keccak\_round\_m.v}, \texttt{keccak\_lin.v}, \texttt{mask\_src.v}) are unchanged.
+
+\emph{Verification.} Against \texttt{hashlib} (Verilator~5.020, test bench \texttt{tb\_sha3\_m2.v}, \texttt{check\_sha3\_m2\_vl.py}): nine cases, with messages of $0$ to $300$ bytes and up to $512$ coefficients; hash to point, nonce and $20$ generator words are identical. In the signer (Verilator~5.020; the test bench draws \textit{seed1} at random and sets $\textit{seed0}=\textit{seed}\oplus\textit{seed1}$): $n=16$ ($6123$ cycles), $n=64$ ($29\,588$) and $n=512$ with the loop sampler on the three real keys ($278\,628$, $274\,360$ and $278\,122$ cycles for messages of $100$, $0$ and $300$ bytes) give signatures identical to the model ($73/73$, $145/145$, $666/666$ bytes) and accepted by PQClean, a flipped bit being rejected. With the constant-iteration sampler ($\texttt{CT}=1$, $N_{\mathrm{it}}=64$) the regression of the previous paragraph was repeated unchanged: $n=16$ ($126\,303$ cycles), the three $N_{\mathrm{it}}=6$ failure cases ($3$, $2$ and $5$ attempts, bytes identical) and the six $n=512$ runs ($4\,102\,838$ to $4\,103\,530$ cycles; ffSampling $4\,080\,676$ cycles and post-processing $4614$ cycles in all six; hash to point $1025$ to $1721$ and zero fill $12$ or $16$ cycles, depending on public data only; $666/666$ bytes, accepted by PQClean). The output of the regression is identical, line by line, to that of version~11: the hardened engine changes no duration.
+
+\emph{Value-level leakage test.} A fixed-versus-random test on the values of the engine (\texttt{tb\_tvla.v}, Verilator~5.020, one nonce block, one fixed seed, zero-delay simulation, no glitch and no noise, Hamming weight and distance of both shares and of their recombination, Welch $t$-test per cycle, threshold $|t|>4.5$) was run on the three engines. With $400$ runs per class: the unmasked engine gives $|t|=17.4$ at the load cycle; version~11 gives $17.4$ on the recombined node at the load cycle and at most $2.8$ on the shares; version~12 gives at most $2.5$ on the shares and $0.1$ on the recombined node. A first run with $60$ runs per class gave $6.2$, $6.2$ (recombined node of version~11) and, for version~12, at most $3.4$ on the shares and $0$ on the recombined node. This is a sanity test of the value-level behaviour of the HDL: it does not model glitches, noise or the physical device, and it does not validate the masking. An exhaustive search for a uniform three-share $\chi$ (\texttt{chi\_search.py}) found none among $512$ candidates; this search was not re-run.
+
+\emph{Limits.} (i) The mask source is still the xorshift placeholder and the engine needs $1600$ fresh bits every second cycle; a deployed design needs a TRNG. (ii) The two shares of the seed are supplied by the test bench; the signer holds them in two registers but has no source of shares, so the protection of the seed outside the signer is not addressed. (iii) The generator words leave the engine recombined and are consumed by the unmasked sampler, so the masking protects the Keccak state only. (iv) The argument is first-order DOM, without formal composition proof, without measurement on hardware and without protection against higher orders. (v) Area, after Yosys~0.33 synthesis only (full signer, $n=512$, loop sampler, masked engine in place of the unmasked one): Xilinx 7-series $50\,415$ LUT and $21\,766$ flip-flops, against $28\,710$ and about $11\,900$, with the same $114$ DSP48E1 and $42$ RAMB18 plus $20$ RAMB36; ECP5 $82\,016$ LUT4 and $29\,770$ flip-flops, against $57\,525$ and $19\,911$, which is about $98\%$ of the LUT4 of an ECP5-85k. There is no place-and-route and no maximum frequency, and the survival of the \texttt{keep} attributes was not checked.
+
+\paragraph{Constant-iteration sampler (v11).}\label{sec:ctsampler} The rejection loop of SamplerZ is the remaining source of variable duration of a signature. The variant \texttt{samplerz\_ct.v}, provided by the authors, has the same arithmetic as \texttt{samplerz.v} but always executes $N_{\mathrm{it}}=64$ iterations: $N_{\mathrm{it}}$ random words are always requested, the first accepted candidate is kept by a multiplexer (later acceptances are ignored, there is no branch on the acceptance), and a call takes $8+60\,N_{\mathrm{it}}=3848$ cycles whatever the centre, $\sigma'$ and the random words. If no iteration accepts, a flag \texttt{fail} is raised with \texttt{done}; \texttt{ffsampling} keeps it (sticky) and \texttt{falcon\_sign} then discards the attempt like a failed norm test. With an acceptance probability $p\approx0.5757$ per iteration the failure probability is $(1-p)^{64}\approx2^{-79}$ per call, i.e.\ about $2^{-69}$ per attempt ($1024$ calls). Because the iterations are independent, conditioning on success within $N_{\mathrm{it}}$ iterations does not change the law of the sample; the effect is the failure probability only, which is \emph{not} included in the R\'enyi analysis of Section~\ref{sec:renyi}. In the signer the variant is selected by the parameter \texttt{CT} (default $0$: loop sampler, so that the earlier vectors still apply), with \texttt{NIT} iterations. The Python model reads exactly $N_{\mathrm{it}}$ words per call (\texttt{CCP\_NIT}), so the vectors had to be regenerated. Verification (Verilator~5.020): (i) $n=16$, $N_{\mathrm{it}}=64$: signature identical to the model ($126\,303$ cycles); (ii) $n=16$, $N_{\mathrm{it}}=6$, three cases in which the model counts one failed call in an attempt: the flag \texttt{ffs\_fail} is raised in the RTL for exactly these attempts, the number of attempts ($3$, $2$, $5$) and the signature bytes are identical to the model, and the ffSampling phase lasts the same $13\,956$ cycles in every attempt (in these cases the norm test also fails, since a failed call returns $0$, so the gating by the flag is exercised but not independently necessary); (iii) $n=512$, $N_{\mathrm{it}}=64$, five different real keys, messages of $0$, $100$ (four runs) and $300$ bytes: the six signatures are identical to the model ($666/666$ bytes), accepted by the PQClean verification, and a flipped bit is rejected. In these six runs the durations of all phases are identical except two that depend on public data only: the hash to point ($1025$ to $1721$ cycles, which depends on the message length and on the rejection of about $6\,\%$ of the candidates) and the zero fill ($12$ or $16$ cycles, which depends on the compressed length of the signature). The ffSampling phase lasts exactly $4\,080\,676=1024\cdot3848+140\,324$ cycles in all six runs (against $252\,256$ to $256\,216$ cycles with the loop sampler on three runs), and the signature takes $4\,102\,838$ to $4\,103\,530$ cycles in total, about $14.8$ times the $278\,628$ cycles of the loop configuration: $82$~ms at $50$~MHz, a frequency that we have not obtained for the signer (Section~\ref{sec:top}), so that figure is arithmetic and not a result. The generator supplies $65\,536$ words ($9363$ blocks) per attempt; its refill ($48$ cycles) is shorter than an iteration ($60$ cycles) and no stall is observed. \emph{Limits.} The failure event, and hence the number of attempts, remains observable; $N_{\mathrm{it}}=64$ is the value of the supplied design and no other value was studied beyond the test value $6$; the multiplexer that latches the sample, the registers and the multiplier are not masked, so this is a timing property and not a protection against power or electromagnetic analysis; the area of the variant was not measured.
+
+\paragraph{What this section does not show.} Three real keys of $n=512$ were simulated end to end in RTL (version~11, one message each); the retry path was simulated for $n=16$ only. The RTL does not support $n=1024$ as written (the tree load address has $12$ bits, whereas the tree of $n=1024$ has $6144$ words), and no RTL simulation of $n=1024$ was done. The random seed, the key generation, the key loading from a non-volatile memory, the interface to a host and the protection against side channels beyond the timing property and the masked Keccak engine of this section are not part of the design. Energy and power were not measured. A Xilinx implementation (Vivado) was not done.
+
+%==============================================================================
+\section{Comparison with Standard Falcon}\label{sec:comparison}
+%==============================================================================
+\subsection{Polynomial Representation}
+Standard Falcon works over $\mathcal{R}=\Z[x]/(x^n+1)$; the secret $(f,g)\in\Z^n\times\Z^n$ and the basis $(f,g,F,G)$ consist of $4n$ integer coefficients. In the $\Z[i]$-native representation the same objects are written over the twisted ring
+$\Z[i][y]/(y^{n/2}-i)$, isomorphic to $\mathcal{R}$ (Proposition~\ref{prop:twist}): same keys, same lattice, same security, with coefficients $a_j+i\,a_{j+n/2}$. The natural alternative $\Z[i][x]/(x^{n/2}+1)$ has the same real dimension $4m=2n$ but splits into two Falcon-$(n/2)$-type components
+and must not be used (Proposition~\ref{prop:split}).
+
+\subsection{Key Generation}
+Since the twisted ring is Falcon's ring, key generation (solving $fG-gF=q$ in $\mathcal{R}$ with the field-norm tower of \texttt{NTRUSolve}~\cite{falcon_spec}) is unchanged: no Euclidean algorithm over $\Z[i][x]$ is needed, and no gain is claimed for this step.
+
+\subsection{FFT Complexity}
+The FFT counts for the specification, for the specification with its implementation note, and for the reference implementation and our datapath are given in Section~\ref{sec:fft}:
+$\tfrac n2\log_2 n$, $\tfrac n2(\log_2 n-1)$ and $\tfrac n4(\log_2 n-1)$ butterflies respectively ($2304$, $2048$ and $1024$ for $n=512$).
+
+\subsection{\texttt{ffSampling} and the LDL* Tree}
+The \texttt{ffSampling} tree has depth $\log_2 n$ and $n$ leaves in both cases; each leaf yields two integer samples with the same standard deviation, i.e.\ $2n$ sampler calls per signing attempt. The $\Z[i]$-native view does not change the tree.
+
+\subsection{Comparison with Related Hardware Work}\label{sec:comparison:hw}
+The only published results at the level of our complete core concern the FFT. Table~\ref{tab:hwcmp} compares the figures reported by Ortega et al.~\cite{Ortega2024} for Falcon-512 (including the two reference points they use) with those of our core.
+The comparison is \emph{indicative}: the figures of~\cite{Ortega2024} are Vivado~2023.2 implementation results on a ZCU104 of cores that perform both the FFT and the inverse FFT in double-precision floating point, while ours are Yosys post-synthesis counts (generic Xilinx 7-series) of a fixed-point core that performs both the forward and the inverse FFT.
+\begin{table}[h]
+\centering
+\caption{Falcon-512 FFT: published results and this work. The first three rows are taken from~\cite{Ortega2024}; ``---'' means not available. Cycles of this work are measured in simulation.}
+\label{tab:hwcmp}
+\small\setlength{\tabcolsep}{3pt}
+\begin{tabular}{llrrrrr}
+\hline
+Design & Arithmetic & LUT & FF & DSP & BRAM & Cycles\\
+\hline
+Ortega et al.~\cite{Ortega2024} & double (float) & 9658 & 369 & 36 & 8 & 3074\\
+Mandal \& Roy~\cite{mandal24} & double (float) & 8396 & 2526 & 9 & 9.5 & 19800\\
+Vivado FFT IP & single (float) & 1741 & 3468 & 10 & 4 & 4589\\
+This work (FFT+iFFT core, native) & fixed, 64 bit & 3707 & 3323 & 48 & 4 & 1130\\
+\hline
+\end{tabular}
+
+\smallskip
+{\footnotesize Cycles of this work: start to done, excluding the loading and the read-out of the data.}
+\end{table}
+We draw the following conclusions, which are limited to what the data support.
+\begin{itemize}
+    \item \textbf{Cycles.} For the same FFT workload ($1024$ butterflies), our core takes $1130$ cycles, for the FFT and for the inverse FFT, against $3074$ for~\cite{Ortega2024} ($63\%$ fewer), i.e.\ about $1.1$ cycles per butterfly against about $3$. The advantage is robust to the ambiguity on data movement: the abstract of~\cite{Ortega2024} does not state whether their latency includes streaming the coefficients through their $64$-bit buses (their figure, $3074\approx 3\times 1024+2$, is consistent with computation only). If it excludes it, adding to our figure the loading and the read-out of $256$ complex words each (about $512$ cycles at one word per cycle) gives $1642$ cycles ($47\%$ fewer); if it includes about $1024$ cycles of streaming, their computation takes about $2050$ cycles and ours is still $45\%$ lower.
+    \item \textbf{DSP.} Our core uses $48$ DSP48E1 after synthesis (three-multiplication product), against $36$ for the double-precision core of~\cite{Ortega2024}: $33\%$ more DSP slices, so we have no DSP advantage. Narrower words reduce this (Table~\ref{tab:abl_width}), and mappings of the limbs to the $25\times 18$ multipliers of the DSP48E1 were not explored.
+    \item \textbf{LUT/FF/BRAM.} Our core uses fewer LUTs ($3707$ against $9658$), more flip-flops ($3323$ against $369$, because of pipelining) and fewer block RAMs ($4$ RAMB36 against $8$), with the caveats that the tools and the devices differ and that the contents of the ROMs differ.
+    \item \textbf{Time and area.} The abstract of~\cite{Ortega2024} reports no clock frequency, so execution times cannot be compared even if our core were implemented on the same device. The Xilinx frequency of our core is unknown: only the ECP5 place-and-route frequencies ($89$--$93$~MHz for $n=512$) are available, on a different device. No claim on execution time or area-time product against~\cite{Ortega2024} can be made until our core is implemented with the same tool flow on the same device (ZCU104, Vivado). Since our core needs $0.37$ times their cycles, it has the same latency as theirs as long as its clock is at least $0.37$ times theirs: our ECP5 frequencies ($89$--$93$~MHz) would suffice if their clock were at most about $240$--$250$~MHz, a figure that the abstract does not give.
+    \item \textbf{Arithmetic.} Ortega et al.\ also describe their core as constant-time, so constant-time behaviour of the FFT is not a differentiator; the interest of our core is to avoid floating-point operators, whose timing and masking issues motivate fixed-point implementations~\cite{braga}, with a measured error ($2^{-39.3}$ RMS for the $64$-bit core, Table~\ref{tab:abl_width}) and a measured area/precision trade-off.
+\end{itemize}
+\paragraph{Where the advantage comes from.}
+Both Ortega et al.\ and our core compute $1024$ butterflies for the Falcon-512 FFT, since both use the $n/2$-point representation: the complex representation therefore does \emph{not} explain the difference between the two. It explains the $2.14\times$ obtained against the nominal $n$-point FFT of the specification (Table~\ref{tab:abl_repr}). The difference lies in the number of cycles per butterfly:
+\begin{center}
+\small\setlength{\tabcolsep}{3pt}
+\begin{tabular}{lrrr}
+\hline
+ & butterflies & cycles & cycles/butterfly\\
+\hline
+Ortega et al.~\cite{Ortega2024} ($n/2$ points) & 1024 & 3074 & 3.00\\
+This work, native ($n/2$ points) & 1024 & 1130 & 1.10\\
+This work, nominal ($n$ points) & 2304 & 2423 & 1.05\\
+\hline
+\end{tabular}
+\end{center}
+The gap results from microarchitecture choices: a fully pipelined butterfly that accepts one operation per cycle, fed by parity-banked memories that deliver two operands and accept two results per cycle. Fixed-point arithmetic makes this pipelining cheap in area (integer partial products on DSP slices and a registered adder tree)
+and allows the three-multiplication complex product with exact integer identities ($48$ instead of $64$ partial products), which would change the rounding errors in floating point. A fully pipelined floating-point core could in principle also approach one butterfly per cycle, at a higher area cost; we have not compared with such a core.
+Even with the nominal $n$-point representation, our core would need $2423$ cycles, fewer than the $3074$ of~\cite{Ortega2024}, which confirms that the advantage does not come from the representation.
+
+\paragraph{Relation to Ortega et al.: memory organisation and symmetry.}
+The architecture of~\cite{Ortega2024} and ours address the same problem, namely two coefficients and one root of unity per butterfly, with different memory organisations.
+Ortega et al.\ store the real parts and the imaginary parts of the \emph{first half} of the coefficients in two true dual-port RAMs ($256$ values each for $n=512$), and keep the roots of unity in a compact form:
+each distinct $64$-bit value is stored once in a dual-port ROM ($382$ values for $n=512$) and the order in which the values are used is stored in two single-port ROMs, which saves $34.6\%$ of the storage compared with a straightforward table;
+the inverse FFT reuses the same values, with the sign of the imaginary part flipped. Our core stores each complex coefficient $(\mathrm{re},\mathrm{im})$ in one word, split into two \emph{simple dual-port} banks (one read port and one write port each) selected by the parity of the address bits so that the two operands of a butterfly always lie in different banks and one butterfly can be issued per cycle,
+and stores only the twiddles actually used ($255$ entries of $128$ bits, i.e.\ $4.08$~kB for $n=512$, addressed by a counter-derived index, with no address ROM), which compares with the $5.36$~kB (twiddle values plus address ROMs) reported by Ortega et al.\ for their forward and inverse transforms; our ROM does not share repeated values between the real and imaginary parts but it is shared between the forward and the inverse FFT, as in~\cite{Ortega2024}.
+Both designs rely on the halved representation (the first half of the FFT values), which Ortega et al.\ attribute to the Falcon specification and which, as shown in Section~\ref{sec:fft}, coincides with the $\Z[i]$-native representation.
+In neither design does a multi-port memory reduce the number of operations: dual-port memories provide the bandwidth (two accesses per cycle) that determines the latency, whereas the butterfly count is $\tfrac N4(\log_2 N-1)$ in both. Two ideas of~\cite{Ortega2024} could still be adopted in our core: the reuse of repeated twiddle values between the real and imaginary parts. Conversely, the parity-banked organisation only needs simple dual-port RAM, which standard flows map to block RAM.
+
+For $n=1024$, the same source reports the following figures (ZCU104+, Vivado~2023.2), to be compared with the cycles of our native core:
+\begin{center}
+\small\setlength{\tabcolsep}{3pt}
+\begin{tabular}{lrrrrr}
+\hline
+$n=1024$ & LUT & FF & DSP & BRAM & Cycles\\
+\hline
+Ortega et al.~\cite{Ortega2024} (double) & 9677 & 374 & 36 & 11 & 6658\\
+Vivado FFT IP (single) & 1793 & 3508 & 10 & 5 & 9474\\
+This work (FFT+iFFT core, native, Yosys) & 3756 & 3327 & 48 & 4 & 2423\\
+\hline
+\end{tabular}
+\end{center}
+The same caveats apply (different tools and devices, no vendor implementation of our core).
+
+In summary, the complete core takes $63\%$ fewer cycles than the published reference for the FFT and for the inverse FFT of Falcon-512 in simulation, with fewer LUTs and block RAMs, but uses more DSP slices and flip-flops and has not been implemented on the same device and tool flow: a latency advantage is plausible (it requires only that our clock exceed $0.37$ times theirs) but is not established, and no area-time claim is made. For context on signing, the software fixed-point implementation of~\cite{braga} is about $2\times$ slower than native floating point and about $7\times$ faster than emulated floating point for Falcon-512 signing on a laptop CPU.
+
+\subsection{Summary}
+\begin{center}
+\begin{tabular}{p{3.2cm}p{4.3cm}p{4.5cm}}
+\hline
+ & Standard Falcon-$n$ & $\Z[i]$-native (twisted ring)\\
+\hline
+Ring & $\Z[x]/(x^n+1)$ & $\Z[i][y]/(y^{n/2}-i)\cong$ same ring\\
+Security & Falcon-$n$ & identical\\
+Lattice dimension & $2n$ & $2n$\\
+Independent FFT values & $n/2$ complex & $n/2$ complex\\
+Butterflies, spec.\ (nominal) & $\tfrac n2\log_2 n$ (2304, $n{=}512$) & ---\\
+Butterflies, spec.\ + free 1st stage & $\tfrac n2(\log_2 n-1)$ (2048) & ---\\
+Butterflies, reference code & $\tfrac n4(\log_2 n-1)$ (1024) & same (1024)\\
+Tree depth / leaves & $\log_2 n$ / $n$ & same\\
+Sampler calls & $2n$ & $2n$\\
+Storage layout & $n/2$ complex & contiguous (re, im) pairs\\
+Naive $\Z[i][x]/(x^{n/2}+1)$ & --- & \textbf{insecure} (two Falcon-$n/2$ instances)\\
+\hline
+\end{tabular}
+\end{center}
+
+%==============================================================================
+\section{Targeted Use Cases and Their Prerequisites}\label{sec:usecases}
+%==============================================================================
+The target platforms of a compact fixed-point Falcon datapath are the following; for each, we state what is still needed before a claim can be made.
+\begin{itemize}
+    \item \textbf{Industrial IoT and embedded sensors} (post-quantum boot verification, secure communication): needs a measured energy per signature, a hardware source of the seed, key storage and loading, and an area that fits the target device (the signer of Section~\ref{sec:top} uses $28.7$k LUT, $114$ DSP and $62$ block RAMs on 7-series, according to the logic synthesis, which is large for a sensor).
+    \item \textbf{Digital identity (ePassports, national ID)}: needs a storage budget for keys alongside legacy RSA/ECC keys; the signing latency is $277\,827$ cycles in simulation (about $13$~ms if the post-placement estimate of $21.5$~MHz on the ECP5-85F held, which is not a routed result).
+    \item \textbf{Smart cards and secure elements}: needs a silicon-area estimate (post-synthesis on the target technology) and a side-channel evaluation of the full signing core; no certification-level claim (e.g.\ EAL5+) is made here.
+    \item \textbf{Hardware security modules}: needs measured throughput (signatures per second) of a pipelined core with a sampler of much higher throughput than the sequential one of this paper.
+\end{itemize}
+
+%==============================================================================
+\section{Conclusion}\label{sec:conclusion}
+%==============================================================================
+We studied how Falcon can be organised around the Gaussian integers $\Z[i]$ for hardware. In this version the timing of the signer's post-processing no longer depends on the coefficients of $s_2$ (fixed-latency compression drain, Section~\ref{sec:top}); the SHAKE-256 engine is also first-order masked, with a seed held in two shares since version~12 (Sections~\ref{sec:mkeccak} and~\ref{sec:mkeccak2}) and a constant-iteration SamplerZ is available (Section~\ref{sec:ctsampler}), with the limits stated there; no other side-channel protection is claimed. The main security lesson is negative for the natural ring $\Z[i][x]/(x^{n/2}+1)$, which splits into two Falcon-$(n/2)$-type components, and positive for the twisted ring
+$\Z[i][y]/(y^{n/2}-i)$, which is isomorphic to Falcon's ring and thus has exactly its security. This $\Z[i]$-native representation makes explicit that storage and computation can be halved per FFT stage relative to the FFT as described
+in the specification ($2304\to 1024$ butterflies for $n=512$); it matches the optimised reference implementation but does not go beyond it.
+
+On the hardware side, we presented a fixed-point complex butterfly, a stack-free tree cursor and a complete FFT core. The core issues one butterfly per cycle, performs the forward and the inverse FFT, is bit-exact against a software model for $n=512$ and $n=1024$ (the round trip returns the input within $2$ LSB), and computes the Falcon-512 FFT or inverse FFT in $1130$ cycles; the $n/2$-point representation divides cycles by $2.14$ and memory by $2$ compared with $n$ points on the same hardware.
+We also presented a fixed-point \texttt{SamplerZ}: its RTL is bit-exact against an integer model ($3072$ vectors), the output law of the model is within a statistical distance of $2^{-58}$ of the ideal discrete Gaussian on the tested grid, each rejection iteration takes a fixed $60$ cycles ($113.2$ cycles per sample on average, $50$--$51$~MHz on the ECP5-85F, $17$ multipliers). It is slow (about $2.3$~ms for the $1024$ samples of a Falcon-512 signature) and it is not evaluated against side channels. Its R\'enyi divergence, computed exactly for the model, is negligible for $\sigma'\ge 1.40$ but exposes a defect of a saturating acceptance test for $\sigma'<1.391$ (spurious tail mass $\approx 2^{-121}$), which concerns $16$--$26\,\%$ of the leaves of real keys and would limit the R\'enyi argument to between $\lambda-32$ and $\lambda-35$ bits ($n=512$); the sampler rejects the candidate when the shift exceeds $63$, which removes it, and its RTL reproduces all $3072$ golden vectors of the model. Connected to the cursor and to one butterfly, it forms an \texttt{ffSampling} module that is bit-exact against a fixed-point model ($n=16$, $32$, $512$; $253465$ cycles for $n=512$, $51$~MHz on the ECP5-85F) and whose output has the expected norm on a synthetic tree; on real keys ($n=512$, $1024$) the model of the whole signing flow produces signatures accepted by an independent verifier, provided the tree format is widened to $Q_{6.58}$ and the hash target is centred; these signatures are accepted by the PQClean Falcon verification ($100/100$ for $n=512$, $20/20$ for $n=1024$).
+We finally completed the RTL into a signer: a controller, one shared SHAKE-256 engine for the hash, the nonce and the random words, the post-processing, and two butterflies. Simulated on a real Falcon-512 key, it produces a signature identical to the model, accepted by the PQClean verification, in $277\,827$ cycles, $92\,\%$ of them in \texttt{ffSampling}; logic synthesis gives $28.7$k LUT, $114$ DSP48E1 and $62$ block RAMs on 7-series, and place-and-route did not complete (post-placement estimate $21.5$~MHz, $81\,\%$ of the logic cells of the ECP5-85F, below the $50$~MHz target). Five real keys were simulated in RTL for $n=512$ (three with the loop sampler, five with the constant-iteration sampler), the generator of random words is not ChaCha20, and $n=1024$ is not supported by the RTL as written.
+The error of the $64$-bit core is $2^{-39.3}$ RMS against a 200-bit reference, and the area decreases roughly linearly with the word width. Place-and-route on a Lattice ECP5-85F gives $89$--$93$~MHz for the pipelined core ($n=512$) and $93$~MHz for $n=1024$; logic synthesis gives $\approx 4.2$k LUT, $4$ RAMB36 and $48$ DSP48E1.
+Compared with the published FFT core of~\cite{Ortega2024}, our core takes $63\%$ fewer cycles in simulation, with fewer LUTs and block RAMs, but uses more DSP slices and flip-flops and has not been implemented on the same device; a latency advantage is plausible but no time or area advantage is established.
+
+Future work includes: (i) a faster sampler, the R\'enyi bound of Section~\ref{sec:renyi} extended to the errors of the centres and of $\sigma'$ and to all centres, and a leakage evaluation of the implementation; (ii) more real keys and messages in the RTL simulation, the retry path on $n=512$, $n=1024$ (wider tree address), pipelining of the point-wise steps, a smaller SHAKE engine and an area breakdown, a faster data path, and a measured energy per signature; (iii) Type~2 formats with per-variable $m$-budgets for the whole of \texttt{ffSampling} and
+measured errors on the centers and standard deviations, to be combined with the R\'enyi-divergence argument of~\cite{braga}; (iv) a Vivado implementation on the same device as the published cores, with timing and power; (v) a recomputation of all security estimates with the lattice estimator.
+
+\paragraph{AI usage statement.}
+Parts of the analysis and of the RTL were drafted with the assistance of an AI model (Claude, Anthropic), and then checked, corrected, simulated and measured as described above. The signing model, the RTL of the complete signer (Section~\ref{sec:top}) and this section were drafted with Claude; the model and simulation results were produced by running the provided scripts and test benches (Python, Icarus Verilog, Yosys, nextpnr), and the numbers reported are their outputs. The R\'enyi analysis of Section~\ref{sec:renyi} was also drafted with Claude; its scripts were run and their outputs are the numbers reported. The authors take full responsibility for the content. The timing hardening of \texttt{sig\_post2.v}, its test bench and the timing review of Section~\ref{sec:top} (version~11) and, for the constant-iteration sampler, its integration (\texttt{ffsampling.v}, \texttt{falcon\_sign.v}), the model change and the tests, the file \texttt{samplerz\_ct.v} itself having been supplied by the authors, and the masked Keccak engine (\texttt{sha3\_unit\_m.v}, \texttt{keccak\_round\_m.v}, \texttt{keccak\_lin.v}, \texttt{mask\_src.v}) were also drafted with Claude; the cycle counts and test results reported there are outputs of the Icarus Verilog simulations.
+
+\newpage
+
+\begin{thebibliography}{99}
+
+
+\bibitem{falcon_spec}
+Fouque, P.-A., Lyubashevsky, V., Pornin, T., Prest, T., Ricosset, T., Seiler, G., Whyte, W., Zhenfei, Z.: 
+\emph{FALCON: Fast-Fourier Lattice-based Compact Signatures over NTRU}. 
+Specification v1.2 (01/10/2020), NIST Post-Quantum Cryptography Standardization; Sections 3.4.2, 3.5 and 4.2.1. 
+\url{https://falcon-sign.info/falcon.pdf}
+
+\bibitem{gpv08}
+Gentry, C., Peikert, C., Vaikuntanathan, V.: 
+\emph{Trapdoors for hard lattices and new cryptographic constructions}. 
+In: STOC 2008, pp. 197--206. ACM (2008).
+
+\bibitem{ntru98}
+Hoffstein, J., Pipher, J., Silverman, J.H.: 
+\emph{NTRU: A ring-based public key cryptosystem}. 
+In: ANTS-III, LNCS, vol. 1423, pp. 267--288. Springer (1998).
+
+\bibitem{prest_thesis}
+Prest, T.: 
+\emph{Gaussian Sampling in Lattice-Based Cryptography}. 
+PhD Thesis, École Normale Supérieure (2015).
+
+\bibitem{ff_sampling}
+Ducas, L., Prest, T.: 
+\emph{Fast Fourier orthogonalization}. 
+In: ISSAC 2016, pp. 191--198. ACM (2015).
+
+\bibitem{ETRU} 
+Nevins, M., \& Jarvis, K. (2011). \textit{ETRU: NTRU over the Eisenstein Integers}.
+
+
+\bibitem{MW16}
+D. Micciancio and M. Walter. 
+\textit{Practical, predictable lattice basis reduction}. 
+In M. Fischlin and J.S. Coron, editors, EUROCRYPT 2016, Part I, volume 9665 of LNCS, pages 820--849, Vienna, Austria, May 8--12, 2016. Springer, Heidelberg, Germany.
+
+\bibitem{ADPS16}
+E. Alkim, L. Ducas, T. Pöppelmann, and P. Schwabe. 
+\textit{Post-quantum key exchange - A new hope}. 
+In T. Holz and S. Savage, editors, USENIX Security 2016, pages 327--343, Austin, TX, USA, August 10--12, 2016. USENIX Association.
+
+\bibitem{BDGL16}
+A. Becker, L. Ducas, N. Gama, and T. Laarhoven. 
+\textit{New directions in nearest neighbor searching with applications to lattice sieving}. 
+In R. Krauthgamer, editor, 27th SODA, pages 10--24, Arlington, VA, USA, January 10--12, 2016. ACM-SIAM.
+
+\bibitem{Laa16}
+T. Laarhoven. 
+\textit{Search problems in cryptography: from fingerprinting to lattice sieving}. 
+PhD thesis, Department of Mathematics and Computer Science, Eindhoven University of Technology, 2016. Proefschrift.
+
+\bibitem{ADH+19}
+M.R. Albrecht, L. Ducas, G. Herold, E. Kirshanova, E.W. Postlethwaite, and M. Stevens. 
+\textit{The general sieve kernel and new records in lattice reduction}. 
+In Y. Ishai and V. Rijmen, editors, EUROCRYPT 2019, Part II, volume 11477 of LNCS, pages 717--746, Darmstadt, Germany, May 19--23, 2019. Springer, Heidelberg, Germany.
+
+\bibitem{How07}
+N. Howgrave-Graham. 
+\textit{A hybrid lattice-reduction and meet-in-the-middle attack against NTRU}. 
+In A. Menezes, editor, CRYPTO 2007, volume 4622 of LNCS, pages 150--169, Santa Barbara, CA, USA, August 19--23, 2007. Springer, Heidelberg, Germany.
+
+\bibitem{CDW17}
+R. Cramer, L. Ducas, and B. Wesolowski. 
+\textit{Short Stickelberger class relations and application to ideal-SVP}. 
+In J.-S. Coron and J. B. Nielsen, editors, \textit{Advances in Cryptology -- EUROCRYPT 2017, Part I}, volume 10210 of \textit{Lecture Notes in Computer Science}, pages 324--348. Springer, Cham, 2017.
+
+\bibitem{Ortega2024}
+A.~Ortega, L.~Bossuet, and B.~Colombier,
+\emph{Low-Latency (i)FFT RTL Implementation for the FALCON Post-Quantum Signature Algorithm}.
+Extended abstract, FCCM 2025 (see also CryptArchi 2025 workshop abstracts).
+Laboratoire Hubert Curien UMR 5516, Universit\'e Jean Monnet Saint-\'Etienne.
+
+\bibitem{falconref}
+Falcon reference implementation (NIST PQC round 3), file \texttt{fft.c}, as distributed in PQClean:
+\url{https://github.com/PQClean/PQClean/blob/master/crypto_sign/falcon-512/clean/fft.c}.
+
+\bibitem{braga}
+De Almeida Braga, D., Fouque, P.-A., Lachguel, B., Prest, T.:
+\emph{Toward a Secure Fixed-Point Implementation of the Falcon Signature Scheme}.
+IACR Cryptology ePrint Archive, 2026/1531 (extended version of the CRYPTO 2026 paper).
+
+\bibitem{bai18}
+Bai, S., Langlois, A., Lepoint, T., Stehl\'e, D., Steinfeld, R.:
+\emph{Improved Security Proofs in Lattice-Based Cryptography: Using the R\'enyi Divergence Rather Than the Statistical Distance}.
+Journal of Cryptology 31(2), 610--640 (2018).
+
+\bibitem{aps}
+Albrecht, M.R., Player, R., Scott, S.:
+\emph{On the concrete hardness of Learning with Errors}.
+Journal of Mathematical Cryptology 9(3), 169--203 (2015).
+
+\bibitem{beckwith22}
+Beckwith, L., Nguyen, D.T., Gaj, K.:
+\emph{High-Performance Hardware Implementation of Lattice-Based Digital Signatures}.
+IACR Cryptology ePrint Archive, 2022/217 (2022).
+
+\bibitem{schmid23}
+Schmid, M., Amiet, D.:
+\emph{Falcon Takes Off -- A Hardware Implementation of the Falcon Signature Scheme}.
+IACR Cryptology ePrint Archive, 2023/1885 (2023).
+
+\bibitem{ouyang25}
+Ouyang, Y., et al.:
+\emph{FalconSign: An Efficient and High-Throughput Hardware Architecture for Falcon Signature Generation}.
+IACR Transactions on Cryptographic Hardware and Embedded Systems 2025(1), 203--226 (2025).
+
+\bibitem{pendyala25}
+Pendyala, S., Magesh, R., Kavun, E.B., Aysu, A.:
+\emph{Accelerating FALCON: Speed Records for FALCON's SamplerZ on Xilinx FPGAs}.
+IACR Cryptology ePrint Archive, 2025/1490 (2025).
+
+\bibitem{karabulut}
+Karabulut, E., Aysu, A.:
+\emph{A Hardware-Software Co-Design for the Discrete Gaussian Sampling of FALCON Digital Signature}.
+North Carolina State University.
+
+\bibitem{coulon23}
+Coulon, S., He, P., Bao, T., Xie, J.:
+\emph{Efficient Hardware RNS Decomposition for Post-Quantum Signature Scheme FALCON}.
+IACR Cryptology ePrint Archive, 2023/1427 (2023).
+
+\bibitem{mandal24}
+Mandal, S., Roy, D.:
+\emph{Design of a Lightweight Fast Fourier Transformation for FALCON using Hardware-Software Co-Design}.
+In: GLSVLSI 2024, pp.\ 228--232 (2024).
+
+\bibitem{halmans26}
+Halmans, S., van Vredendaal, C., Schneider, T., Custers, F., G\"uneysu, T.:
+\emph{TwFalcon: Triple-word arithmetic for Falcon: Giving Falcon the precision to fly securely}.
+IACR Transactions on Cryptographic Hardware and Embedded Systems 2026(2), 347--371 (2026).
+
+\end{thebibliography}
+
+\appendix
+\section{Code Repository}\label{app:rtl}
+
+All RTL referred to in this paper is distributed as a public repository instead of being printed in the paper:
+\begin{center}\repourl\end{center}
+Its layout is:
+\begin{center}
+\small
+\begin{tabular}{@{}lp{0.72\linewidth}@{}}
+\toprule
+Folder & Content \\
+\midrule
+\texttt{RTL/} & Verilog sources (table below) \\
+\texttt{model/} & bit-accurate Python models: \texttt{ccp\_sign\_model.py} (integer SamplerZ, FFT, ffSampling, key generation, hash to point, compression and verifier), \texttt{hw\_model.py} (bit-exact model of the complete signer RTL), \texttt{mkvec.py} (writes the simulation vectors) and \texttt{gen\_key512.py}; \texttt{keys/*.pkl}: the key files ($n=16$, $n=64$, $n=512$ for 5 keys, $n=1024$ for 2 keys) \\
+\texttt{sim/} & \texttt{tb\_sign.v}, \texttt{run\_sign.sh} (Icarus Verilog) and \texttt{run\_sign\_verilator.sh} (Verilator, about one second for $n=512$) (end-to-end signing), \texttt{batch512.sh}, \texttt{verify\_ref.py} and \texttt{pq\_many.py} (verification with the PQClean Falcon verifier); \texttt{tb\_post\_timing.v} (equivalence and constant duration of \texttt{sig\_post2}); \texttt{sha3/check\_sha3\_m.py} (masked SHAKE-256 against \texttt{hashlib}); \texttt{run\_ct\_regression.sh} with \texttt{vectors\_ct/} (constant-iteration sampler: $n=16$, the failure path, $n=512$ on five keys); \texttt{sha3/} (SHAKE-256 unit against \texttt{hashlib}, \texttt{check\_sha3.py}); \texttt{ffs/} (ffSampling regression: \texttt{gen\_ffs.py}, \texttt{tb\_ffsampling.v}, \texttt{data/}); \texttt{vectors/} (simulation vectors \texttt{v16}, \texttt{v64}, \texttt{v512}, \texttt{w512\_2}, \texttt{w512\_3}, \texttt{t16\_*}) \\
+\texttt{syn/} & \texttt{run\_yosys.sh} (Yosys synthesis for Xilinx 7-series and ECP5) and the twiddle ROM \texttt{gmc.hex} \\
+\texttt{results/} & status report (\texttt{RESULTS.md}), simulation log of the $n=512$ signature, PQClean outputs (\texttt{pqclean\_many.txt}), gzipped Yosys logs and the partial nextpnr log (\texttt{top\_pnr\_partial.log}) \\
+root & \texttt{README.md}, \texttt{SCA\_AUDIT.md} (timing review and open side-channel items) and \texttt{requirements.txt} (\texttt{numpy}, \texttt{pqcrypto}) \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\paragraph{Reproduction.} The requirements are Icarus Verilog~12, Verilator~5.020 (constant-time regression, masked-engine checks and leakage test), Yosys~0.33, nextpnr-ecp5~0.11 and Python~3 with \texttt{numpy} and \texttt{pqcrypto} (the results were obtained with \texttt{pqcrypto}~0.3.4). The commands below are those of the \texttt{README.md}; the end-to-end simulation at $n=512$ takes about 25 minutes on one core.
+\begin{center}
+\small
+\begin{tabular}{@{}lp{0.62\linewidth}@{}}
+\toprule
+Step & Command \\
+\midrule
+vectors, $n=512$ & \texttt{python3 model/mkvec.py 512 1 100 1 \$PWD/sim/vectors/v512} (arguments: \texttt{n key\_seed message\_length sig\_seed outdir}) \\
+RTL simulation & \texttt{cd sim \&\& ./run\_sign.sh 9 vectors/v512 100} (arguments: \texttt{LOGN vecdir message\_length}) \\
+PQClean check & \texttt{python3 verify\_ref.py vectors/v512 <log>} \\
+SHAKE-256 unit & \texttt{cd sim/sha3 \&\& python3 check\_sha3.py} \\
+synthesis & \texttt{cd syn \&\& ./run\_yosys.sh falcon\_sign top} \\
+place-and-route & \texttt{nextpnr-ecp5 --85k --package CABGA381 --speed 6 --json top.json --freq 50 --seed 1 --out-of-context} \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\paragraph{Not included in the repository.} (i)~The self-checking SamplerZ testbench \texttt{tb\_samplerz.v} and its $3072$ golden vectors (Section~\ref{sec:samplerz-eval}). (ii)~The R\'enyi scripts of Section~\ref{sec:renyi} (\texttt{renyi.py}, \texttt{table.py}, \texttt{keys.py}, \texttt{realkeys.py}), their outputs (\texttt{table512.txt}, \texttt{realkeys.txt}) and the leaf files \texttt{leaves\_*.json}: the repository has no \texttt{renyi/} folder, and the \texttt{README.md} lists the scripts under other names (\texttt{renyi.py}, \texttt{scan.py}, \texttt{leaves.py}, \texttt{realkey.py}), none of which is distributed. (iii)~The scripts of the security estimate (\texttt{gsa.py}) and of the FFT check (\texttt{ref\_fft\_check.py}) mentioned in Sections~\ref{sec:fft} and~\ref{sec:sec}. (iv)~The place-and-route flows (only the partial nextpnr log of the complete signer is given) and the synthesis scripts of the individual cores (\texttt{run\_yosys.sh} covers the top level). (v)~The bundled \texttt{pqcrypto} copy (to be installed with \texttt{pip}) and \texttt{syn/top.json}, which \texttt{run\_yosys.sh} regenerates.
+
+\paragraph{Status of the simulation material.} The end-to-end RTL simulations of Table~\ref{tab:top_tests} (n\,=\,16, n\,=\,64, and the real $n=512$ key) are those whose vectors and logs are in the repository. The vectors \texttt{w512\_2} and \texttt{w512\_3} (two further $n=512$ keys) were simulated in RTL in version~11 with \texttt{sim/run\_sign\_verilator.sh} (logs in \texttt{results/sim\_n512\_*\_v11.log}) and their signatures verified with \texttt{verify\_ref.py}; the retry path was exercised in RTL at $n=16$ only. The $n=1024$ case is not supported by the top level (the tree load address \texttt{tr\_ld\_addr} has 12 bits, the tree needs 13). The \texttt{model/keys/*.pkl} files are Python pickles and must be loaded only from this repository. Version~12 adds the hardened masked engine to the signer; its simulations (Section~\ref{sec:mkeccak2}) are in \texttt{results/ct\_regression\_v12.txt} and \texttt{results/sim\_n512\_*\_v12.log}.
+
+\paragraph{RTL files.} The status of each file is the one stated in the corresponding section of the paper.
+\begin{center}
+\small
+\begin{tabular}{@{}llp{6.4cm}@{}}
+\toprule
+File (\texttt{RTL/}) & Section & Content \\
+\midrule
+\texttt{fxp\_butterfly.v} & \ref{sec:hardware:fsm} & reference butterfly, 3 ranks \\
+\texttt{fxp\_butterfly\_p.v} & \ref{sec:core} & pipelined butterfly, 4 multiplications, LAT\,=\,9 \\
+\texttt{fxp\_butterfly\_k.v} & \ref{sec:core} & pipelined butterfly, 3 multiplications, LAT\,=\,10 (also \texttt{mul65\_groups}, \texttt{combine7w}) \\
+\texttt{fxp\_butterfly\_ki.v} & \ref{sec:core} & bidirectional butterfly (forward/inverse), LAT\,=\,11 (also \texttt{combine7r}) \\
+\texttt{fft\_core.v} & \ref{sec:core} & FFT / inverse FFT core (banked RAM, ROM, sequencer) \\
+\texttt{ffs\_cursor.v} & \ref{sec:hardware:fsm} & stack-free FSM cursor of the \texttt{ffSampling} tree \\
+\texttt{samplerz.v} & \ref{sec:sampler} & fixed-point SamplerZ (CDT and polynomial Bernoulli test, with the rejection flag \texttt{rej}) \\
+\texttt{ffsampling.v} & \ref{sec:ffs} & complete \texttt{ffSampling} module \\
+\texttt{keccak\_round.v} & \ref{sec:top} & one Keccak-f[1600] round \\
+\texttt{sha3\_unit.v} & \ref{sec:top} & SHAKE-256 engine shared by the hash to point, the nonce and the PRNG \\
+\texttt{sig\_post2.v} & \ref{sec:top} & rounding, norm test, compression \\
+\texttt{falcon\_sign.v} & \ref{sec:top} & complete signer (sequencer connecting the blocks above) \\
+\bottomrule
+\end{tabular}
+\end{center}
+The RTL includes the rejecting acceptance test of Section~\ref{sec:renyi} (flag \texttt{rej} of \texttt{samplerz.v}) and the $Q_{6.58}$ tree format of Section~\ref{sec:sign} (parameter \texttt{LSH}\,=\,58). The butterflies \texttt{fxp\_butterfly.v} and \texttt{fxp\_butterfly\_p.v} are the variants of the ablation of Section~\ref{sec:eval} and are not used by the signer.
+
+\end{document}

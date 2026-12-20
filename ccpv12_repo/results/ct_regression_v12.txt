@@ -1,0 +1,16 @@
+v16_nit64 NIT=64: DONE ok=1 attempts=1 ovf=0 cycles=126303 | phases 50 195 9 55 128 125316 256 128 150 14  | RESULT bytes_bad=0 of 73
+f16_nit6_seed2 NIT=6: DONE ok=1 attempts=3 ovf=0 cycles=44794 | phases 150 579 27 165 384 41868 768 384 450 17  | RESULT bytes_bad=0 of 73
+f16_nit6_seed4 NIT=6: DONE ok=1 attempts=2 ovf=0 cycles=29869 | phases 100 388 18 110 256 27912 512 256 300 15  | RESULT bytes_bad=0 of 73
+f16_nit6_seed9 NIT=6: DONE ok=1 attempts=5 ovf=0 cycles=74649 | phases 250 969 45 275 640 69780 1280 640 750 18  | RESULT bytes_bad=0 of 73
+n512_a NIT=64: DONE ok=1 attempts=1 ovf=0 cycles=4103089 | phases 50 1280 257 1132 4096 4080676 8192 2778 4614 12  | RESULT bytes_bad=0 of 666
+n512_b NIT=64: DONE ok=1 attempts=1 ovf=0 cycles=4102838 | phases 50 1025 257 1132 4096 4080676 8192 2778 4614 16  | RESULT bytes_bad=0 of 666
+n512_c NIT=64: DONE ok=1 attempts=1 ovf=0 cycles=4103530 | phases 50 1721 257 1132 4096 4080676 8192 2778 4614 12  | RESULT bytes_bad=0 of 666
+n512_d NIT=64: DONE ok=1 attempts=1 ovf=0 cycles=4103082 | phases 50 1273 257 1132 4096 4080676 8192 2778 4614 12  | RESULT bytes_bad=0 of 666
+n512_e NIT=64: DONE ok=1 attempts=1 ovf=0 cycles=4103087 | phases 50 1278 257 1132 4096 4080676 8192 2778 4614 12  | RESULT bytes_bad=0 of 666
+n512_f NIT=64: DONE ok=1 attempts=1 ovf=0 cycles=4103030 | phases 50 1221 257 1132 4096 4080676 8192 2778 4614 12  | RESULT bytes_bad=0 of 666
+n512_a PQClean: pk bytes 897 sig bytes 666 PQClean verify: True tampered signature rejected: True 
+n512_b PQClean: pk bytes 897 sig bytes 666 PQClean verify: True tampered signature rejected: True 
+n512_c PQClean: pk bytes 897 sig bytes 666 PQClean verify: True tampered signature rejected: True 
+n512_d PQClean: pk bytes 897 sig bytes 666 PQClean verify: True tampered signature rejected: True 
+n512_e PQClean: pk bytes 897 sig bytes 666 PQClean verify: True tampered signature rejected: True 
+n512_f PQClean: pk bytes 897 sig bytes 666 PQClean verify: True tampered signature rejected: True 

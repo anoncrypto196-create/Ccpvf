@@ -1,0 +1,14 @@
+len=   0 n=  16 hash2point=OK nonce=OK prng20=OK hash_cycles=67 STALL 144 CTR 9
+len=  41 n=  16 hash2point=OK nonce=OK prng20=OK hash_cycles=68 STALL 144 CTR 9
+len= 135 n=  16 hash2point=OK nonce=OK prng20=OK hash_cycles=69 STALL 144 CTR 9
+len= 136 n=  16 hash2point=OK nonce=OK prng20=OK hash_cycles=68 STALL 144 CTR 9
+len= 137 n= 512 hash2point=OK nonce=OK prng20=OK hash_cycles=928 STALL 144 CTR 9
+len= 271 n= 512 hash2point=OK nonce=OK prng20=OK hash_cycles=926 STALL 144 CTR 9
+len= 272 n= 512 hash2point=OK nonce=OK prng20=OK hash_cycles=985 STALL 144 CTR 9
+len= 300 n=  64 hash2point=OK nonce=OK prng20=OK hash_cycles=119 STALL 144 CTR 9
+len=   1 n=   3 hash2point=OK nonce=OK prng20=OK hash_cycles=54 STALL 144 CTR 9
+FAILURES 0
+
+real	0m13.241s
+user	0m8.839s
+sys	0m0.747s
