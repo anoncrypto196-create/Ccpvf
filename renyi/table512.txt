@@ -1,0 +1,30 @@
+sigma'=1.2778
+   publie : eps_max=3.27e+7 lnR2=5.91e-34 lnR8=3.82 lnR64=15.8 perte=42.7 bits (a=3) p_acc=0.576..0.576
+   corrige: eps_max=5.48e-17 lnR2=7.06e-35 lnR8=1.98e-34 lnR64=1.34e-33 perte=0.25 bits (a=512) p_acc=0.576..0.576
+sigma'=1.3
+   publie : eps_max=7.88e+5 lnR2=5.87e-35 lnR8=0.151 lnR64=12.1 perte=32.0 bits (a=4) p_acc=0.576..0.576
+   corrige: eps_max=6.54e-17 lnR2=4.24e-35 lnR8=1.69e-34 lnR64=1.33e-33 perte=0.25 bits (a=512) p_acc=0.576..0.576
+sigma'=1.34
+   publie : eps_max=1.52e+3 lnR2=2.87e-35 lnR8=2.66e-20 lnR64=5.83 perte=21.3 bits (a=6) p_acc=0.576..0.576
+   corrige: eps_max=1.81e-9 lnR2=2.87e-35 lnR8=1.15e-34 lnR64=9.18e-34 perte=0.25 bits (a=512) p_acc=0.576..0.576
+sigma'=1.38
+   publie : eps_max=4.02 lnR2=2.47e-35 lnR8=9.89e-35 lnR64=0.114 perte=5.33 bits (a=24) p_acc=0.576..0.576
+   corrige: eps_max=2.27e-9 lnR2=2.47e-35 lnR8=9.89e-35 lnR64=7.91e-34 perte=0.25 bits (a=512) p_acc=0.576..0.576
+sigma'=1.39
+   publie : eps_max=0.298 lnR2=3.21e-35 lnR8=1.28e-34 lnR64=1.03e-33 perte=1.0 bits (a=128) p_acc=0.576..0.576
+   corrige: eps_max=2.38e-9 lnR2=3.21e-35 lnR8=1.28e-34 lnR64=1.03e-33 perte=0.25 bits (a=512) p_acc=0.576..0.576
+sigma'=1.395
+   publie : eps_max=2.33e-9 lnR2=3.55e-35 lnR8=1.42e-34 lnR64=1.14e-33 perte=0.25 bits (a=512) p_acc=0.576..0.576
+   corrige: eps_max=2.33e-9 lnR2=3.55e-35 lnR8=1.42e-34 lnR64=1.14e-33 perte=0.25 bits (a=512) p_acc=0.576..0.576
+sigma'=1.4
+   publie : eps_max=2.36e-9 lnR2=2.89e-35 lnR8=1.16e-34 lnR64=9.25e-34 perte=0.25 bits (a=512) p_acc=0.576..0.576
+   corrige: eps_max=2.36e-9 lnR2=2.89e-35 lnR8=1.16e-34 lnR64=9.25e-34 perte=0.25 bits (a=512) p_acc=0.576..0.576
+sigma'=1.5
+   publie : eps_max=2.38e-9 lnR2=8.01e-35 lnR8=3.09e-34 lnR64=2.44e-33 perte=0.25 bits (a=512) p_acc=0.576..0.576
+   corrige: eps_max=2.38e-9 lnR2=8.01e-35 lnR8=3.09e-34 lnR64=2.44e-33 perte=0.25 bits (a=512) p_acc=0.576..0.576
+sigma'=1.66
+   publie : eps_max=2.38e-9 lnR2=1.03e-29 lnR8=1.54e-29 lnR64=6.27e-29 perte=0.25 bits (a=512) p_acc=0.576..0.576
+   corrige: eps_max=2.38e-9 lnR2=1.03e-29 lnR8=1.54e-29 lnR64=6.27e-29 perte=0.25 bits (a=512) p_acc=0.576..0.576
+sigma'=1.8205
+   publie : eps_max=2.38e-9 lnR2=4.97e-25 lnR8=5.19e-25 lnR64=7.13e-25 perte=0.308 bits (a=512) p_acc=0.576..0.576
+   corrige: eps_max=2.38e-9 lnR2=4.97e-25 lnR8=5.19e-25 lnR64=7.13e-25 perte=0.308 bits (a=512) p_acc=0.576..0.576

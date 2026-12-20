@@ -1,0 +1,4 @@
+n=512 cle=0 feuilles=512 min sigma'=1.2817 feuilles<1.391: 126 (25%)  perte publie=34.45 bits (a=4)  perte corrige=0.2895 bits (a=512)
+n=512 cle=1 feuilles=512 min sigma'=1.2918 feuilles<1.391: 107 (21%)  perte publie=32.01 bits (a=4)  perte corrige=0.2911 bits (a=512)
+n=512 cle=2 feuilles=512 min sigma'=1.2900 feuilles<1.391: 132 (26%)  perte publie=32.02 bits (a=4)  perte corrige=0.2902 bits (a=512)
+n=1024 cle=0 feuilles=1024 min sigma'=1.3202 feuilles<1.391: 160 (16%)  perte publie=51.22 bits (a=5)  perte corrige=0.5886 bits (a=512)
