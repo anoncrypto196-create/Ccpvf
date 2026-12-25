@@ -1,0 +1,1 @@
+periode 10.000 ns, WNS 6.384 ns, Fmax estimee 276.5 MHz

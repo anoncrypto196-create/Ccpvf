@@ -1,0 +1,1735 @@
+#-----------------------------------------------------------
+# Vivado v2025.2 (64-bit)
+# SW Build 6299465 on Fri Nov 14 19:35:11 GMT 2025
+# IP Build 6300035 on Fri Nov 14 10:48:45 MST 2025
+# SharedData Build 6298862 on Thu Nov 13 04:50:51 MST 2025
+# Start of session at: Wed Dec 23 19:21:00 2026
+# Process ID         : 5712
+# Current directory  : C:/ccp_all
+# Command line       : vivado.exe -mode batch -source build.tcl
+# Log file           : C:/ccp_all/vivado.log
+# Journal file       : C:/ccp_all\vivado.jou
+# Running On         : Ptolemee
+# Platform           : Windows Server 2016 or Windows 10
+# Operating System   : 26300
+# Processor Detail   : AMD Ryzen 7 5700U with Radeon Graphics         
+# CPU Frequency      : 1797 MHz
+# CPU Physical cores : 8
+# CPU Logical cores  : 16
+# Host memory        : 16455 MB
+# Swap memory        : 17179 MB
+# Total Virtual      : 33635 MB
+# Available Virtual  : 21804 MB
+#-----------------------------------------------------------
+INFO: [Common 17-1239] XILINX_LOCAL_USER_DATA is set to 'no'.
+source build.tcl
+# set here  [file normalize [file dirname [info script]]]
+# set mode  [expr {$argc > 0 ? [lindex $argv 0] : "fft"}]
+# set arg2  [expr {$argc > 1 ? [lindex $argv 1] : ""}]
+# set part  xczu7ev-ffvc1156-2-e
+# set rtl {fft_core fxp_butterfly fxp_butterfly_p fxp_butterfly_k fxp_butterfly_ki}
+# if {$mode ne "fft"} {
+#     lappend rtl falcon_sign ffsampling ffs_cursor samplerz samplerz_ct \
+#         sha3_unit_m2 keccak_round_m keccak_lin mask_src sig_post2
+# }
+# if {$mode ni {fft sign sim}} { error "mode inconnu : $mode (fft, sign ou sim)" }
+# create_project -force ccp_$mode $here/work/$mode -part $part
+create_project: Time (s): cpu = 00:00:09 ; elapsed = 00:00:11 . Memory (MB): peak = 537.031 ; gain = 221.531
+# foreach f $rtl { add_files -norecurse $here/rtl/$f.v }
+# if {$mode eq "sim"} {
+#     set vec [expr {$arg2 eq "" ? "v16" : $arg2}]
+#     set dir $here/mem/$vec
+#     set logn [expr {$vec eq "v16" ? 4 : 9}]
+#     set fh [open $dir/info.txt]; set info [read $fh]; close $fh
+#     regexp {ncomp=([0-9]+)} $info -> ncomp
+#     regexp {beta2=([0-9]+)} $info -> beta2
+#     set fh [open $dir/msg.hex]; set mlen [llength [read $fh]]; close $fh
+#     add_files -fileset sim_1 -norecurse [list $here/tb/tb_sign.v $dir/gmc.hex]
+#     set_property file_type {Memory Initialization Files} [get_files $dir/gmc.hex]
+#     set_property top tb_sign [get_filesets sim_1]
+#     set_property generic "LOGN=$logn NCOMP=$ncomp BETA2=$beta2" [get_filesets sim_1]
+#     set_property -name {xsim.simulate.xsim.more_options} \
+#         -value "-testplusarg DIR=$dir -testplusarg MLEN=$mlen" -objects [get_filesets sim_1]
+#     set_property -name {xsim.simulate.runtime} -value {all} -objects [get_filesets sim_1]
+#     launch_simulation
+#     close_sim
+#     exit
+# }
+# add_files -norecurse $here/mem/gmc.hex
+# set_property file_type {Memory Initialization Files} [get_files gmc.hex]
+# set top [expr {$mode eq "fft" ? "fft_core" : "falcon_sign"}]
+# set_property top $top [current_fileset]
+# set period [expr {$arg2 eq "" ? 10.0 : double($arg2)}]
+# set out $here/reports/$mode
+# file mkdir $out
+# set xdc $out/clock.xdc
+# set fh [open $xdc w]
+# puts $fh "create_clock -name clk -period $period \[get_ports clk\]"
+# close $fh
+# add_files -fileset constrs_1 -norecurse $xdc
+# set flat [expr {$mode eq "sign" ? "none" : "rebuilt"}]
+# synth_design -top $top -part $part -mode out_of_context -flatten_hierarchy $flat
+Command: synth_design -top fft_core -part xczu7ev-ffvc1156-2-e -mode out_of_context -flatten_hierarchy rebuilt
+Starting synth_design
+Attempting to get a license for feature 'Synthesis' and/or device 'xczu7ev'
+INFO: [Common 17-349] Got license for feature 'Synthesis' and/or device 'xczu7ev'
+INFO: [Device 21-403] Loading part xczu7ev-ffvc1156-2-e
+INFO: [Synth 8-7079] Multithreading enabled for synth_design using a maximum of 2 processes.
+INFO: [Synth 8-7078] Launching helper process for spawning children vivado processes
+INFO: [Synth 8-7075] Helper process launched with PID 15860
+---------------------------------------------------------------------------------
+Starting RTL Elaboration : Time (s): cpu = 00:00:06 ; elapsed = 00:00:07 . Memory (MB): peak = 1971.082 ; gain = 215.953
+---------------------------------------------------------------------------------
+INFO: [Synth 8-6157] synthesizing module 'fft_core' [C:/ccp_all/rtl/fft_core.v:13]
+INFO: [Synth 8-3876] $readmem data file 'gmc.hex' is read successfully [C:/ccp_all/rtl/fft_core.v:47]
+INFO: [Synth 8-6157] synthesizing module 'fxp_butterfly_ki' [C:/ccp_all/rtl/fxp_butterfly_ki.v:26]
+	Parameter W bound to: 64 - type: integer 
+	Parameter TF bound to: 62 - type: integer 
+INFO: [Synth 8-6157] synthesizing module 'mul65_groups' [C:/ccp_all/rtl/fxp_butterfly_k.v:7]
+INFO: [Synth 8-6155] done synthesizing module 'mul65_groups' (0#1) [C:/ccp_all/rtl/fxp_butterfly_k.v:7]
+INFO: [Synth 8-6157] synthesizing module 'combine7r' [C:/ccp_all/rtl/fxp_butterfly_ki.v:7]
+	Parameter PW bound to: 129 - type: integer 
+	Parameter IW bound to: 39 - type: integer 
+INFO: [Synth 8-6155] done synthesizing module 'combine7r' (0#1) [C:/ccp_all/rtl/fxp_butterfly_ki.v:7]
+INFO: [Synth 8-6155] done synthesizing module 'fxp_butterfly_ki' (0#1) [C:/ccp_all/rtl/fxp_butterfly_ki.v:26]
+INFO: [Synth 8-6155] done synthesizing module 'fft_core' (0#1) [C:/ccp_all/rtl/fft_core.v:13]
+WARNING: [Synth 8-6014] Unused sequential element dl_a_reg[13] was removed.  [C:/ccp_all/rtl/fft_core.v:113]
+WARNING: [Synth 8-6014] Unused sequential element dl_b_reg[13] was removed.  [C:/ccp_all/rtl/fft_core.v:119]
+---------------------------------------------------------------------------------
+Finished RTL Elaboration : Time (s): cpu = 00:00:08 ; elapsed = 00:00:09 . Memory (MB): peak = 2101.367 ; gain = 346.238
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start Handling Custom Attributes
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Finished Handling Custom Attributes : Time (s): cpu = 00:00:08 ; elapsed = 00:00:09 . Memory (MB): peak = 2101.367 ; gain = 346.238
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Finished RTL Optimization Phase 1 : Time (s): cpu = 00:00:08 ; elapsed = 00:00:09 . Memory (MB): peak = 2101.367 ; gain = 346.238
+---------------------------------------------------------------------------------
+Netlist sorting complete. Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.115 . Memory (MB): peak = 2101.367 ; gain = 0.000
+INFO: [Project 1-570] Preparing netlist for logic optimization
+
+Processing XDC Constraints
+Initializing timing engine
+Parsing XDC File [C:/ccp_all/reports/fft/clock.xdc]
+create_clock: Time (s): cpu = 00:00:07 ; elapsed = 00:00:08 . Memory (MB): peak = 2201.441 ; gain = 1.570
+Finished Parsing XDC File [C:/ccp_all/reports/fft/clock.xdc]
+Completed Processing XDC Constraints
+
+Netlist sorting complete. Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.006 . Memory (MB): peak = 2201.441 ; gain = 0.000
+INFO: [Project 1-111] Unisim Transformation Summary:
+No Unisim elements were transformed.
+
+Constraint Validation Runtime : Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.176 . Memory (MB): peak = 2201.441 ; gain = 0.000
+---------------------------------------------------------------------------------
+Finished Constraint Validation : Time (s): cpu = 00:00:26 ; elapsed = 00:00:28 . Memory (MB): peak = 2201.441 ; gain = 446.312
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start Loading Part and Timing Information
+---------------------------------------------------------------------------------
+Loading part: xczu7ev-ffvc1156-2-e
+INFO: [Synth 8-6742] Reading net delay rules and data
+---------------------------------------------------------------------------------
+Finished Loading Part and Timing Information : Time (s): cpu = 00:00:27 ; elapsed = 00:00:28 . Memory (MB): peak = 2201.441 ; gain = 446.312
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start Applying 'set_property' XDC Constraints
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Finished applying 'set_property' XDC Constraints : Time (s): cpu = 00:00:27 ; elapsed = 00:00:28 . Memory (MB): peak = 2201.441 ; gain = 446.312
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Finished RTL Optimization Phase 2 : Time (s): cpu = 00:00:27 ; elapsed = 00:00:30 . Memory (MB): peak = 2201.441 ; gain = 446.312
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start RTL Component Statistics 
+---------------------------------------------------------------------------------
+Detailed RTL Component Info : 
++---Adders : 
+	   2 Input  129 Bit       Adders := 4     
+	   3 Input  129 Bit       Adders := 2     
+	   2 Input  122 Bit       Adders := 2     
+	   2 Input   90 Bit       Adders := 2     
+	   3 Input   65 Bit       Adders := 7     
+	   2 Input   65 Bit       Adders := 4     
+	   2 Input   64 Bit       Adders := 1     
+	   2 Input   58 Bit       Adders := 2     
+	   3 Input   39 Bit       Adders := 7     
+	   2 Input   39 Bit       Adders := 7     
+	   2 Input    8 Bit       Adders := 3     
+	   3 Input    8 Bit       Adders := 2     
+	   2 Input    5 Bit       Adders := 2     
+	   2 Input    4 Bit       Adders := 2     
++---XORs : 
+	   2 Input      1 Bit         XORs := 6     
++---XORs : 
+	                8 Bit    Wide XORs := 4     
++---Registers : 
+	              129 Bit    Registers := 8     
+	              128 Bit    Registers := 4     
+	              126 Bit    Registers := 1     
+	              122 Bit    Registers := 2     
+	               90 Bit    Registers := 2     
+	               65 Bit    Registers := 3     
+	               64 Bit    Registers := 37    
+	               58 Bit    Registers := 2     
+	               39 Bit    Registers := 14    
+	               38 Bit    Registers := 9     
+	               37 Bit    Registers := 6     
+	               36 Bit    Registers := 6     
+	               14 Bit    Registers := 1     
+	               10 Bit    Registers := 1     
+	                8 Bit    Registers := 31    
+	                5 Bit    Registers := 1     
+	                4 Bit    Registers := 1     
+	                1 Bit    Registers := 10    
++---RAMs : 
+	              16K Bit	(128 X 128 bit)          RAMs := 2     
++---ROMs : 
+	                    ROMs := 1     
++---Muxes : 
+	   2 Input  129 Bit        Muxes := 4     
+	   3 Input  129 Bit        Muxes := 1     
+	   2 Input  128 Bit        Muxes := 10    
+	   2 Input   64 Bit        Muxes := 3     
+	   2 Input   14 Bit        Muxes := 1     
+	   2 Input    8 Bit        Muxes := 2     
+	   2 Input    7 Bit        Muxes := 8     
+	   2 Input    5 Bit        Muxes := 5     
+	   2 Input    4 Bit        Muxes := 3     
+	   2 Input    3 Bit        Muxes := 1     
+	   2 Input    1 Bit        Muxes := 23    
+---------------------------------------------------------------------------------
+Finished RTL Component Statistics 
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start Part Resource Summary
+---------------------------------------------------------------------------------
+Part Resources:
+DSPs: 1728 (col length:144)
+BRAMs: 624 (col length: RAMB18 144 RAMB36 72)
+---------------------------------------------------------------------------------
+Finished Part Resource Summary
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start Cross Boundary and Area Optimization
+---------------------------------------------------------------------------------
+DSP Report: Generating DSP m3/g0_reg, operation Mode is: (A''*B2)'.
+DSP Report: register m3/g0_reg is absorbed into DSP m3/g0_reg.
+DSP Report: register m3/g0_reg is absorbed into DSP m3/g0_reg.
+DSP Report: register m3/g0_reg is absorbed into DSP m3/g0_reg.
+DSP Report: register m3/g0_reg is absorbed into DSP m3/g0_reg.
+DSP Report: register m3/pp_reg[0] is absorbed into DSP m3/g0_reg.
+DSP Report: operator p_0_out is absorbed into DSP m3/g0_reg.
+DSP Report: Generating DSP m1/g0_reg, operation Mode is: (A''*B2)'.
+DSP Report: register m1/g0_reg is absorbed into DSP m1/g0_reg.
+DSP Report: register m1/g0_reg is absorbed into DSP m1/g0_reg.
+DSP Report: register m1/g0_reg is absorbed into DSP m1/g0_reg.
+DSP Report: register m1/g0_reg is absorbed into DSP m1/g0_reg.
+DSP Report: register m1/pp_reg[0] is absorbed into DSP m1/g0_reg.
+DSP Report: operator p_0_out is absorbed into DSP m1/g0_reg.
+DSP Report: Generating DSP m1/pp_reg[1], operation Mode is: (A''*B2)'.
+DSP Report: register m1/pp_reg[1] is absorbed into DSP m1/pp_reg[1].
+DSP Report: register m1/pp_reg[1] is absorbed into DSP m1/pp_reg[1].
+DSP Report: register m1/pp_reg[1] is absorbed into DSP m1/pp_reg[1].
+DSP Report: register m1/pp_reg[1] is absorbed into DSP m1/pp_reg[1].
+DSP Report: operator p_0_out is absorbed into DSP m1/pp_reg[1].
+DSP Report: Generating DSP m1/g1_reg, operation Mode is: (PCIN+(A''*B2)')'.
+DSP Report: register m1/g1_reg is absorbed into DSP m1/g1_reg.
+DSP Report: register m1/g1_reg is absorbed into DSP m1/g1_reg.
+DSP Report: register m1/g1_reg is absorbed into DSP m1/g1_reg.
+DSP Report: register m1/g1_reg is absorbed into DSP m1/g1_reg.
+DSP Report: register m1/pp_reg[4] is absorbed into DSP m1/g1_reg.
+DSP Report: operator m1/g10 is absorbed into DSP m1/g1_reg.
+DSP Report: operator p_0_out is absorbed into DSP m1/g1_reg.
+DSP Report: Generating DSP m3/pp_reg[1], operation Mode is: (A''*B2)'.
+DSP Report: register m3/pp_reg[1] is absorbed into DSP m3/pp_reg[1].
+DSP Report: register m3/pp_reg[1] is absorbed into DSP m3/pp_reg[1].
+DSP Report: register m3/pp_reg[1] is absorbed into DSP m3/pp_reg[1].
+DSP Report: register m3/pp_reg[1] is absorbed into DSP m3/pp_reg[1].
+DSP Report: operator p_0_out is absorbed into DSP m3/pp_reg[1].
+DSP Report: Generating DSP m3/g1_reg, operation Mode is: (PCIN+(A''*B2)')'.
+DSP Report: register m3/g1_reg is absorbed into DSP m3/g1_reg.
+DSP Report: register m3/g1_reg is absorbed into DSP m3/g1_reg.
+DSP Report: register m3/g1_reg is absorbed into DSP m3/g1_reg.
+DSP Report: register m3/g1_reg is absorbed into DSP m3/g1_reg.
+DSP Report: register m3/pp_reg[4] is absorbed into DSP m3/g1_reg.
+DSP Report: operator m3/g10 is absorbed into DSP m3/g1_reg.
+DSP Report: operator p_0_out is absorbed into DSP m3/g1_reg.
+DSP Report: Generating DSP Gr1_reg, operation Mode is: (PCIN-A:B)'.
+DSP Report: register Gr1_reg is absorbed into DSP Gr1_reg.
+DSP Report: operator Gr10 is absorbed into DSP Gr1_reg.
+DSP Report: Generating DSP m3/pp_reg[8], operation Mode is: (A''*B2)'.
+DSP Report: register m3/pp_reg[8] is absorbed into DSP m3/pp_reg[8].
+DSP Report: register m3/pp_reg[8] is absorbed into DSP m3/pp_reg[8].
+DSP Report: register m3/pp_reg[8] is absorbed into DSP m3/pp_reg[8].
+DSP Report: register m3/pp_reg[8] is absorbed into DSP m3/pp_reg[8].
+DSP Report: operator p_0_out is absorbed into DSP m3/pp_reg[8].
+DSP Report: Generating DSP m3/g20, operation Mode is: PCIN+(A''*B2)'.
+DSP Report: register m3/g20 is absorbed into DSP m3/g20.
+DSP Report: register m3/g20 is absorbed into DSP m3/g20.
+DSP Report: register m3/g20 is absorbed into DSP m3/g20.
+DSP Report: register m3/pp_reg[2] is absorbed into DSP m3/g20.
+DSP Report: operator p_0_out is absorbed into DSP m3/g20.
+DSP Report: operator m3/g20 is absorbed into DSP m3/g20.
+DSP Report: Generating DSP m3/g2_reg, operation Mode is: (PCIN+(A''*B2)')'.
+DSP Report: register m3/g2_reg is absorbed into DSP m3/g2_reg.
+DSP Report: register m3/g2_reg is absorbed into DSP m3/g2_reg.
+DSP Report: register m3/g2_reg is absorbed into DSP m3/g2_reg.
+DSP Report: register m3/g2_reg is absorbed into DSP m3/g2_reg.
+DSP Report: register m3/pp_reg[5] is absorbed into DSP m3/g2_reg.
+DSP Report: operator m3/g20 is absorbed into DSP m3/g2_reg.
+DSP Report: operator p_0_out is absorbed into DSP m3/g2_reg.
+DSP Report: Generating DSP m1/pp_reg[8], operation Mode is: (A''*B2)'.
+DSP Report: register m1/pp_reg[8] is absorbed into DSP m1/pp_reg[8].
+DSP Report: register m1/pp_reg[8] is absorbed into DSP m1/pp_reg[8].
+DSP Report: register m1/pp_reg[8] is absorbed into DSP m1/pp_reg[8].
+DSP Report: register m1/pp_reg[8] is absorbed into DSP m1/pp_reg[8].
+DSP Report: operator p_0_out is absorbed into DSP m1/pp_reg[8].
+DSP Report: Generating DSP m1/g20, operation Mode is: PCIN+(A''*B2)'.
+DSP Report: register m1/g20 is absorbed into DSP m1/g20.
+DSP Report: register m1/g20 is absorbed into DSP m1/g20.
+DSP Report: register m1/g20 is absorbed into DSP m1/g20.
+DSP Report: register m1/pp_reg[2] is absorbed into DSP m1/g20.
+DSP Report: operator p_0_out is absorbed into DSP m1/g20.
+DSP Report: operator m1/g20 is absorbed into DSP m1/g20.
+DSP Report: Generating DSP m1/g2_reg, operation Mode is: (PCIN+(A''*B2)')'.
+DSP Report: register m1/g2_reg is absorbed into DSP m1/g2_reg.
+DSP Report: register m1/g2_reg is absorbed into DSP m1/g2_reg.
+DSP Report: register m1/g2_reg is absorbed into DSP m1/g2_reg.
+DSP Report: register m1/g2_reg is absorbed into DSP m1/g2_reg.
+DSP Report: register m1/pp_reg[5] is absorbed into DSP m1/g2_reg.
+DSP Report: operator m1/g20 is absorbed into DSP m1/g2_reg.
+DSP Report: operator p_0_out is absorbed into DSP m1/g2_reg.
+DSP Report: Generating DSP m3/pp_reg[12], operation Mode is: (A''*B2)'.
+DSP Report: register m3/pp_reg[12] is absorbed into DSP m3/pp_reg[12].
+DSP Report: register m3/pp_reg[12] is absorbed into DSP m3/pp_reg[12].
+DSP Report: register m3/pp_reg[12] is absorbed into DSP m3/pp_reg[12].
+DSP Report: register m3/pp_reg[12] is absorbed into DSP m3/pp_reg[12].
+DSP Report: operator p_0_out is absorbed into DSP m3/pp_reg[12].
+DSP Report: Generating DSP m3/g30, operation Mode is: PCIN+(A''*B2)'.
+DSP Report: register m3/g30 is absorbed into DSP m3/g30.
+DSP Report: register m3/g30 is absorbed into DSP m3/g30.
+DSP Report: register m3/g30 is absorbed into DSP m3/g30.
+DSP Report: register m3/pp_reg[3] is absorbed into DSP m3/g30.
+DSP Report: operator p_0_out is absorbed into DSP m3/g30.
+DSP Report: operator m3/g30 is absorbed into DSP m3/g30.
+DSP Report: Generating DSP m3/g30, operation Mode is: PCIN+(A''*B2)'.
+DSP Report: register m3/g30 is absorbed into DSP m3/g30.
+DSP Report: register m3/g30 is absorbed into DSP m3/g30.
+DSP Report: register m3/g30 is absorbed into DSP m3/g30.
+DSP Report: register m3/pp_reg[9] is absorbed into DSP m3/g30.
+DSP Report: operator p_0_out is absorbed into DSP m3/g30.
+DSP Report: operator m3/g30 is absorbed into DSP m3/g30.
+DSP Report: Generating DSP m3/g3_reg, operation Mode is: (PCIN+(A''*B2)')'.
+DSP Report: register m3/g3_reg is absorbed into DSP m3/g3_reg.
+DSP Report: register m3/g3_reg is absorbed into DSP m3/g3_reg.
+DSP Report: register m3/g3_reg is absorbed into DSP m3/g3_reg.
+DSP Report: register m3/g3_reg is absorbed into DSP m3/g3_reg.
+DSP Report: register m3/pp_reg[6] is absorbed into DSP m3/g3_reg.
+DSP Report: operator m3/g30 is absorbed into DSP m3/g3_reg.
+DSP Report: operator p_0_out is absorbed into DSP m3/g3_reg.
+DSP Report: Generating DSP m1/pp_reg[12], operation Mode is: (A''*B2)'.
+DSP Report: register m1/pp_reg[12] is absorbed into DSP m1/pp_reg[12].
+DSP Report: register m1/pp_reg[12] is absorbed into DSP m1/pp_reg[12].
+DSP Report: register m1/pp_reg[12] is absorbed into DSP m1/pp_reg[12].
+DSP Report: register m1/pp_reg[12] is absorbed into DSP m1/pp_reg[12].
+DSP Report: operator p_0_out is absorbed into DSP m1/pp_reg[12].
+DSP Report: Generating DSP m1/g30, operation Mode is: PCIN+(A''*B2)'.
+DSP Report: register m1/g30 is absorbed into DSP m1/g30.
+DSP Report: register m1/g30 is absorbed into DSP m1/g30.
+DSP Report: register m1/g30 is absorbed into DSP m1/g30.
+DSP Report: register m1/pp_reg[3] is absorbed into DSP m1/g30.
+DSP Report: operator p_0_out is absorbed into DSP m1/g30.
+DSP Report: operator m1/g30 is absorbed into DSP m1/g30.
+DSP Report: Generating DSP m1/g30, operation Mode is: PCIN+(A''*B2)'.
+DSP Report: register m1/g30 is absorbed into DSP m1/g30.
+DSP Report: register m1/g30 is absorbed into DSP m1/g30.
+DSP Report: register m1/g30 is absorbed into DSP m1/g30.
+DSP Report: register m1/pp_reg[9] is absorbed into DSP m1/g30.
+DSP Report: operator p_0_out is absorbed into DSP m1/g30.
+DSP Report: operator m1/g30 is absorbed into DSP m1/g30.
+DSP Report: Generating DSP m1/g3_reg, operation Mode is: (PCIN+(A''*B2)')'.
+DSP Report: register m1/g3_reg is absorbed into DSP m1/g3_reg.
+DSP Report: register m1/g3_reg is absorbed into DSP m1/g3_reg.
+DSP Report: register m1/g3_reg is absorbed into DSP m1/g3_reg.
+DSP Report: register m1/g3_reg is absorbed into DSP m1/g3_reg.
+DSP Report: register m1/pp_reg[6] is absorbed into DSP m1/g3_reg.
+DSP Report: operator m1/g30 is absorbed into DSP m1/g3_reg.
+DSP Report: operator p_0_out is absorbed into DSP m1/g3_reg.
+DSP Report: Generating DSP m3/pp_reg[13], operation Mode is: (A''*B2)'.
+DSP Report: register m3/pp_reg[13] is absorbed into DSP m3/pp_reg[13].
+DSP Report: register m3/pp_reg[13] is absorbed into DSP m3/pp_reg[13].
+DSP Report: register m3/pp_reg[13] is absorbed into DSP m3/pp_reg[13].
+DSP Report: register m3/pp_reg[13] is absorbed into DSP m3/pp_reg[13].
+DSP Report: operator p_0_out is absorbed into DSP m3/pp_reg[13].
+DSP Report: Generating DSP m3/g40, operation Mode is: PCIN+(A''*B2)'.
+DSP Report: register m3/g40 is absorbed into DSP m3/g40.
+DSP Report: register m3/g40 is absorbed into DSP m3/g40.
+DSP Report: register m3/g40 is absorbed into DSP m3/g40.
+DSP Report: register m3/pp_reg[7] is absorbed into DSP m3/g40.
+DSP Report: operator p_0_out is absorbed into DSP m3/g40.
+DSP Report: operator m3/g40 is absorbed into DSP m3/g40.
+DSP Report: Generating DSP m3/g4_reg, operation Mode is: (PCIN+(A''*B2)')'.
+DSP Report: register m3/g4_reg is absorbed into DSP m3/g4_reg.
+DSP Report: register m3/g4_reg is absorbed into DSP m3/g4_reg.
+DSP Report: register m3/g4_reg is absorbed into DSP m3/g4_reg.
+DSP Report: register m3/g4_reg is absorbed into DSP m3/g4_reg.
+DSP Report: register m3/pp_reg[10] is absorbed into DSP m3/g4_reg.
+DSP Report: operator m3/g40 is absorbed into DSP m3/g4_reg.
+DSP Report: operator p_0_out is absorbed into DSP m3/g4_reg.
+DSP Report: Generating DSP m1/pp_reg[13], operation Mode is: (A''*B2)'.
+DSP Report: register m1/pp_reg[13] is absorbed into DSP m1/pp_reg[13].
+DSP Report: register m1/pp_reg[13] is absorbed into DSP m1/pp_reg[13].
+DSP Report: register m1/pp_reg[13] is absorbed into DSP m1/pp_reg[13].
+DSP Report: register m1/pp_reg[13] is absorbed into DSP m1/pp_reg[13].
+DSP Report: operator p_0_out is absorbed into DSP m1/pp_reg[13].
+DSP Report: Generating DSP m1/g40, operation Mode is: PCIN+(A''*B2)'.
+DSP Report: register m1/g40 is absorbed into DSP m1/g40.
+DSP Report: register m1/g40 is absorbed into DSP m1/g40.
+DSP Report: register m1/g40 is absorbed into DSP m1/g40.
+DSP Report: register m1/pp_reg[7] is absorbed into DSP m1/g40.
+DSP Report: operator p_0_out is absorbed into DSP m1/g40.
+DSP Report: operator m1/g40 is absorbed into DSP m1/g40.
+DSP Report: Generating DSP m1/g4_reg, operation Mode is: (PCIN+(A''*B2)')'.
+DSP Report: register m1/g4_reg is absorbed into DSP m1/g4_reg.
+DSP Report: register m1/g4_reg is absorbed into DSP m1/g4_reg.
+DSP Report: register m1/g4_reg is absorbed into DSP m1/g4_reg.
+DSP Report: register m1/g4_reg is absorbed into DSP m1/g4_reg.
+DSP Report: register m1/pp_reg[10] is absorbed into DSP m1/g4_reg.
+DSP Report: operator m1/g40 is absorbed into DSP m1/g4_reg.
+DSP Report: operator p_0_out is absorbed into DSP m1/g4_reg.
+DSP Report: Generating DSP m1/pp_reg[11], operation Mode is: (A''*B2)'.
+DSP Report: register m1/pp_reg[11] is absorbed into DSP m1/pp_reg[11].
+DSP Report: register m1/pp_reg[11] is absorbed into DSP m1/pp_reg[11].
+DSP Report: register m1/pp_reg[11] is absorbed into DSP m1/pp_reg[11].
+DSP Report: register m1/pp_reg[11] is absorbed into DSP m1/pp_reg[11].
+DSP Report: operator p_0_out is absorbed into DSP m1/pp_reg[11].
+DSP Report: Generating DSP m1/g5_reg, operation Mode is: (PCIN+(A''*B2)')'.
+DSP Report: register m1/g5_reg is absorbed into DSP m1/g5_reg.
+DSP Report: register m1/g5_reg is absorbed into DSP m1/g5_reg.
+DSP Report: register m1/g5_reg is absorbed into DSP m1/g5_reg.
+DSP Report: register m1/g5_reg is absorbed into DSP m1/g5_reg.
+DSP Report: register m1/pp_reg[14] is absorbed into DSP m1/g5_reg.
+DSP Report: operator m1/g50 is absorbed into DSP m1/g5_reg.
+DSP Report: operator p_0_out is absorbed into DSP m1/g5_reg.
+DSP Report: Generating DSP m3/pp_reg[11], operation Mode is: (A''*B2)'.
+DSP Report: register m3/pp_reg[11] is absorbed into DSP m3/pp_reg[11].
+DSP Report: register m3/pp_reg[11] is absorbed into DSP m3/pp_reg[11].
+DSP Report: register m3/pp_reg[11] is absorbed into DSP m3/pp_reg[11].
+DSP Report: register m3/pp_reg[11] is absorbed into DSP m3/pp_reg[11].
+DSP Report: operator p_0_out is absorbed into DSP m3/pp_reg[11].
+DSP Report: Generating DSP m3/g5_reg, operation Mode is: (PCIN+(A''*B2)')'.
+DSP Report: register m3/g5_reg is absorbed into DSP m3/g5_reg.
+DSP Report: register m3/g5_reg is absorbed into DSP m3/g5_reg.
+DSP Report: register m3/g5_reg is absorbed into DSP m3/g5_reg.
+DSP Report: register m3/g5_reg is absorbed into DSP m3/g5_reg.
+DSP Report: register m3/pp_reg[14] is absorbed into DSP m3/g5_reg.
+DSP Report: operator m3/g50 is absorbed into DSP m3/g5_reg.
+DSP Report: operator p_0_out is absorbed into DSP m3/g5_reg.
+DSP Report: Generating DSP Gr5_reg, operation Mode is: (PCIN-A:B)'.
+DSP Report: register Gr5_reg is absorbed into DSP Gr5_reg.
+DSP Report: operator Gr50 is absorbed into DSP Gr5_reg.
+DSP Report: Generating DSP m3/g6_reg, operation Mode is: (A''*B2)'.
+DSP Report: register m3/g6_reg is absorbed into DSP m3/g6_reg.
+DSP Report: register m3/g6_reg is absorbed into DSP m3/g6_reg.
+DSP Report: register m3/g6_reg is absorbed into DSP m3/g6_reg.
+DSP Report: register m3/g6_reg is absorbed into DSP m3/g6_reg.
+DSP Report: register m3/pp_reg[15] is absorbed into DSP m3/g6_reg.
+DSP Report: operator p_0_out is absorbed into DSP m3/g6_reg.
+DSP Report: Generating DSP m1/g6_reg, operation Mode is: (A''*B2)'.
+DSP Report: register m1/g6_reg is absorbed into DSP m1/g6_reg.
+DSP Report: register m1/g6_reg is absorbed into DSP m1/g6_reg.
+DSP Report: register m1/g6_reg is absorbed into DSP m1/g6_reg.
+DSP Report: register m1/g6_reg is absorbed into DSP m1/g6_reg.
+DSP Report: register m1/pp_reg[15] is absorbed into DSP m1/g6_reg.
+DSP Report: operator p_0_out is absorbed into DSP m1/g6_reg.
+DSP Report: Generating DSP m2/g0_reg, operation Mode is: (A''*B2)'.
+DSP Report: register m2/g0_reg is absorbed into DSP m2/g0_reg.
+DSP Report: register m2/g0_reg is absorbed into DSP m2/g0_reg.
+DSP Report: register m2/g0_reg is absorbed into DSP m2/g0_reg.
+DSP Report: register m2/g0_reg is absorbed into DSP m2/g0_reg.
+DSP Report: register m2/pp_reg[0] is absorbed into DSP m2/g0_reg.
+DSP Report: operator p_0_out is absorbed into DSP m2/g0_reg.
+DSP Report: Generating DSP m2/pp_reg[1], operation Mode is: (A''*B2)'.
+DSP Report: register m2/pp_reg[1] is absorbed into DSP m2/pp_reg[1].
+DSP Report: register m2/pp_reg[1] is absorbed into DSP m2/pp_reg[1].
+DSP Report: register m2/pp_reg[1] is absorbed into DSP m2/pp_reg[1].
+DSP Report: register m2/pp_reg[1] is absorbed into DSP m2/pp_reg[1].
+DSP Report: operator p_0_out is absorbed into DSP m2/pp_reg[1].
+DSP Report: Generating DSP m2/g1_reg, operation Mode is: (PCIN+(A''*B2)')'.
+DSP Report: register m2/g1_reg is absorbed into DSP m2/g1_reg.
+DSP Report: register m2/g1_reg is absorbed into DSP m2/g1_reg.
+DSP Report: register m2/g1_reg is absorbed into DSP m2/g1_reg.
+DSP Report: register m2/g1_reg is absorbed into DSP m2/g1_reg.
+DSP Report: register m2/pp_reg[4] is absorbed into DSP m2/g1_reg.
+DSP Report: operator m2/g10 is absorbed into DSP m2/g1_reg.
+DSP Report: operator p_0_out is absorbed into DSP m2/g1_reg.
+DSP Report: Generating DSP Gi1_reg, operation Mode is: (PCIN+A:B)'.
+DSP Report: register Gi1_reg is absorbed into DSP Gi1_reg.
+DSP Report: operator Gi10 is absorbed into DSP Gi1_reg.
+DSP Report: Generating DSP m2/pp_reg[8], operation Mode is: (A''*B2)'.
+DSP Report: register m2/pp_reg[8] is absorbed into DSP m2/pp_reg[8].
+DSP Report: register m2/pp_reg[8] is absorbed into DSP m2/pp_reg[8].
+DSP Report: register m2/pp_reg[8] is absorbed into DSP m2/pp_reg[8].
+DSP Report: register m2/pp_reg[8] is absorbed into DSP m2/pp_reg[8].
+DSP Report: operator p_0_out is absorbed into DSP m2/pp_reg[8].
+DSP Report: Generating DSP m2/g20, operation Mode is: PCIN+(A''*B2)'.
+DSP Report: register m2/g20 is absorbed into DSP m2/g20.
+DSP Report: register m2/g20 is absorbed into DSP m2/g20.
+DSP Report: register m2/g20 is absorbed into DSP m2/g20.
+DSP Report: register m2/pp_reg[2] is absorbed into DSP m2/g20.
+DSP Report: operator p_0_out is absorbed into DSP m2/g20.
+DSP Report: operator m2/g20 is absorbed into DSP m2/g20.
+DSP Report: Generating DSP m2/g2_reg, operation Mode is: (PCIN+(A''*B2)')'.
+DSP Report: register m2/g2_reg is absorbed into DSP m2/g2_reg.
+DSP Report: register m2/g2_reg is absorbed into DSP m2/g2_reg.
+DSP Report: register m2/g2_reg is absorbed into DSP m2/g2_reg.
+DSP Report: register m2/g2_reg is absorbed into DSP m2/g2_reg.
+DSP Report: register m2/pp_reg[5] is absorbed into DSP m2/g2_reg.
+DSP Report: operator m2/g20 is absorbed into DSP m2/g2_reg.
+DSP Report: operator p_0_out is absorbed into DSP m2/g2_reg.
+DSP Report: Generating DSP m2/pp_reg[12], operation Mode is: (A''*B2)'.
+DSP Report: register m2/pp_reg[12] is absorbed into DSP m2/pp_reg[12].
+DSP Report: register m2/pp_reg[12] is absorbed into DSP m2/pp_reg[12].
+DSP Report: register m2/pp_reg[12] is absorbed into DSP m2/pp_reg[12].
+DSP Report: register m2/pp_reg[12] is absorbed into DSP m2/pp_reg[12].
+DSP Report: operator p_0_out is absorbed into DSP m2/pp_reg[12].
+DSP Report: Generating DSP m2/g30, operation Mode is: PCIN+(A''*B2)'.
+DSP Report: register m2/g30 is absorbed into DSP m2/g30.
+DSP Report: register m2/g30 is absorbed into DSP m2/g30.
+DSP Report: register m2/g30 is absorbed into DSP m2/g30.
+DSP Report: register m2/pp_reg[3] is absorbed into DSP m2/g30.
+DSP Report: operator p_0_out is absorbed into DSP m2/g30.
+DSP Report: operator m2/g30 is absorbed into DSP m2/g30.
+DSP Report: Generating DSP m2/g30, operation Mode is: PCIN+(A''*B2)'.
+DSP Report: register m2/g30 is absorbed into DSP m2/g30.
+DSP Report: register m2/g30 is absorbed into DSP m2/g30.
+DSP Report: register m2/g30 is absorbed into DSP m2/g30.
+DSP Report: register m2/pp_reg[9] is absorbed into DSP m2/g30.
+DSP Report: operator p_0_out is absorbed into DSP m2/g30.
+DSP Report: operator m2/g30 is absorbed into DSP m2/g30.
+DSP Report: Generating DSP m2/g3_reg, operation Mode is: (PCIN+(A''*B2)')'.
+DSP Report: register m2/g3_reg is absorbed into DSP m2/g3_reg.
+DSP Report: register m2/g3_reg is absorbed into DSP m2/g3_reg.
+DSP Report: register m2/g3_reg is absorbed into DSP m2/g3_reg.
+DSP Report: register m2/g3_reg is absorbed into DSP m2/g3_reg.
+DSP Report: register m2/pp_reg[6] is absorbed into DSP m2/g3_reg.
+DSP Report: operator m2/g30 is absorbed into DSP m2/g3_reg.
+DSP Report: operator p_0_out is absorbed into DSP m2/g3_reg.
+DSP Report: Generating DSP m2/pp_reg[13], operation Mode is: (A''*B2)'.
+DSP Report: register m2/pp_reg[13] is absorbed into DSP m2/pp_reg[13].
+DSP Report: register m2/pp_reg[13] is absorbed into DSP m2/pp_reg[13].
+DSP Report: register m2/pp_reg[13] is absorbed into DSP m2/pp_reg[13].
+DSP Report: register m2/pp_reg[13] is absorbed into DSP m2/pp_reg[13].
+DSP Report: operator p_0_out is absorbed into DSP m2/pp_reg[13].
+DSP Report: Generating DSP m2/g40, operation Mode is: PCIN+(A''*B2)'.
+DSP Report: register m2/g40 is absorbed into DSP m2/g40.
+DSP Report: register m2/g40 is absorbed into DSP m2/g40.
+DSP Report: register m2/g40 is absorbed into DSP m2/g40.
+DSP Report: register m2/pp_reg[7] is absorbed into DSP m2/g40.
+DSP Report: operator p_0_out is absorbed into DSP m2/g40.
+DSP Report: operator m2/g40 is absorbed into DSP m2/g40.
+DSP Report: Generating DSP m2/g4_reg, operation Mode is: (PCIN+(A''*B2)')'.
+DSP Report: register m2/g4_reg is absorbed into DSP m2/g4_reg.
+DSP Report: register m2/g4_reg is absorbed into DSP m2/g4_reg.
+DSP Report: register m2/g4_reg is absorbed into DSP m2/g4_reg.
+DSP Report: register m2/g4_reg is absorbed into DSP m2/g4_reg.
+DSP Report: register m2/pp_reg[10] is absorbed into DSP m2/g4_reg.
+DSP Report: operator m2/g40 is absorbed into DSP m2/g4_reg.
+DSP Report: operator p_0_out is absorbed into DSP m2/g4_reg.
+DSP Report: Generating DSP m2/pp_reg[11], operation Mode is: (A''*B2)'.
+DSP Report: register m2/pp_reg[11] is absorbed into DSP m2/pp_reg[11].
+DSP Report: register m2/pp_reg[11] is absorbed into DSP m2/pp_reg[11].
+DSP Report: register m2/pp_reg[11] is absorbed into DSP m2/pp_reg[11].
+DSP Report: register m2/pp_reg[11] is absorbed into DSP m2/pp_reg[11].
+DSP Report: operator p_0_out is absorbed into DSP m2/pp_reg[11].
+DSP Report: Generating DSP m2/g5_reg, operation Mode is: (PCIN+(A''*B2)')'.
+DSP Report: register m2/g5_reg is absorbed into DSP m2/g5_reg.
+DSP Report: register m2/g5_reg is absorbed into DSP m2/g5_reg.
+DSP Report: register m2/g5_reg is absorbed into DSP m2/g5_reg.
+DSP Report: register m2/g5_reg is absorbed into DSP m2/g5_reg.
+DSP Report: register m2/pp_reg[14] is absorbed into DSP m2/g5_reg.
+DSP Report: operator m2/g50 is absorbed into DSP m2/g5_reg.
+DSP Report: operator p_0_out is absorbed into DSP m2/g5_reg.
+DSP Report: Generating DSP Gi5_reg, operation Mode is: (PCIN+A:B)'.
+DSP Report: register Gi5_reg is absorbed into DSP Gi5_reg.
+DSP Report: operator Gi50 is absorbed into DSP Gi5_reg.
+DSP Report: Generating DSP m2/g6_reg, operation Mode is: (A''*B2)'.
+DSP Report: register m2/g6_reg is absorbed into DSP m2/g6_reg.
+DSP Report: register m2/g6_reg is absorbed into DSP m2/g6_reg.
+DSP Report: register m2/g6_reg is absorbed into DSP m2/g6_reg.
+DSP Report: register m2/g6_reg is absorbed into DSP m2/g6_reg.
+DSP Report: register m2/pp_reg[15] is absorbed into DSP m2/g6_reg.
+DSP Report: operator p_0_out is absorbed into DSP m2/g6_reg.
+WARNING: [Synth 8-7129] Port G6[38] in module combine7r is either unconnected or has no load
+WARNING: [Synth 8-7129] Port G6[37] in module combine7r is either unconnected or has no load
+WARNING: [Synth 8-7129] Port G6[36] in module combine7r is either unconnected or has no load
+WARNING: [Synth 8-7129] Port G6[35] in module combine7r is either unconnected or has no load
+WARNING: [Synth 8-7129] Port G6[34] in module combine7r is either unconnected or has no load
+WARNING: [Synth 8-7129] Port G6[33] in module combine7r is either unconnected or has no load
+RAM ("fft_core/m0_reg") is too shallow (depth = 128) to use URAM. Choosing BRAM instead of URAM 
+RAM ("fft_core/m1_reg") is too shallow (depth = 128) to use URAM. Choosing BRAM instead of URAM 
+---------------------------------------------------------------------------------
+Finished Cross Boundary and Area Optimization : Time (s): cpu = 00:00:38 ; elapsed = 00:00:56 . Memory (MB): peak = 2218.477 ; gain = 463.348
+---------------------------------------------------------------------------------
+ Sort Area is  m1/pp_reg[12]_c : 0 0 : 2568 10659 : Used 1 time 0
+ Sort Area is  m1/pp_reg[12]_c : 0 1 : 2683 10659 : Used 1 time 0
+ Sort Area is  m1/pp_reg[12]_c : 0 2 : 2685 10659 : Used 1 time 0
+ Sort Area is  m1/pp_reg[12]_c : 0 3 : 2723 10659 : Used 1 time 0
+ Sort Area is  m2/pp_reg[12]_19 : 0 0 : 2568 10659 : Used 1 time 0
+ Sort Area is  m2/pp_reg[12]_19 : 0 1 : 2683 10659 : Used 1 time 0
+ Sort Area is  m2/pp_reg[12]_19 : 0 2 : 2685 10659 : Used 1 time 0
+ Sort Area is  m2/pp_reg[12]_19 : 0 3 : 2723 10659 : Used 1 time 0
+ Sort Area is  m3/pp_reg[12]_e : 0 0 : 2568 10659 : Used 1 time 0
+ Sort Area is  m3/pp_reg[12]_e : 0 1 : 2683 10659 : Used 1 time 0
+ Sort Area is  m3/pp_reg[12]_e : 0 2 : 2685 10659 : Used 1 time 0
+ Sort Area is  m3/pp_reg[12]_e : 0 3 : 2723 10659 : Used 1 time 0
+ Sort Area is  m1/pp_reg[13]_f : 0 0 : 2568 7974 : Used 1 time 0
+ Sort Area is  m1/pp_reg[13]_f : 0 1 : 2683 7974 : Used 1 time 0
+ Sort Area is  m1/pp_reg[13]_f : 0 2 : 2723 7974 : Used 1 time 0
+ Sort Area is  m1/pp_reg[8]_8 : 0 0 : 2568 7974 : Used 1 time 0
+ Sort Area is  m1/pp_reg[8]_8 : 0 1 : 2683 7974 : Used 1 time 0
+ Sort Area is  m1/pp_reg[8]_8 : 0 2 : 2723 7974 : Used 1 time 0
+ Sort Area is  m2/pp_reg[13]_1a : 0 0 : 2568 7974 : Used 1 time 0
+ Sort Area is  m2/pp_reg[13]_1a : 0 1 : 2683 7974 : Used 1 time 0
+ Sort Area is  m2/pp_reg[13]_1a : 0 2 : 2723 7974 : Used 1 time 0
+ Sort Area is  m2/pp_reg[8]_18 : 0 0 : 2568 7974 : Used 1 time 0
+ Sort Area is  m2/pp_reg[8]_18 : 0 1 : 2683 7974 : Used 1 time 0
+ Sort Area is  m2/pp_reg[8]_18 : 0 2 : 2723 7974 : Used 1 time 0
+ Sort Area is  m3/pp_reg[13]_10 : 0 0 : 2568 7974 : Used 1 time 0
+ Sort Area is  m3/pp_reg[13]_10 : 0 1 : 2683 7974 : Used 1 time 0
+ Sort Area is  m3/pp_reg[13]_10 : 0 2 : 2723 7974 : Used 1 time 0
+ Sort Area is  m3/pp_reg[8]_b : 0 0 : 2568 7974 : Used 1 time 0
+ Sort Area is  m3/pp_reg[8]_b : 0 1 : 2683 7974 : Used 1 time 0
+ Sort Area is  m3/pp_reg[8]_b : 0 2 : 2723 7974 : Used 1 time 0
+ Sort Area is  m1/pp_reg[11]_12 : 0 0 : 2568 5596 : Used 1 time 0
+ Sort Area is  m1/pp_reg[11]_12 : 0 1 : 2717 5596 : Used 1 time 0
+ Sort Area is  m1/pp_reg[11]_12 : 0 2 : 311 5596 : Used 1 time 0
+ Sort Area is  m1/pp_reg[1]_6 : 0 0 : 2568 5596 : Used 1 time 0
+ Sort Area is  m1/pp_reg[1]_6 : 0 1 : 2717 5596 : Used 1 time 0
+ Sort Area is  m1/pp_reg[1]_6 : 0 2 : 311 5596 : Used 1 time 0
+ Sort Area is  m2/pp_reg[11]_1b : 0 0 : 2568 5442 : Used 1 time 0
+ Sort Area is  m2/pp_reg[11]_1b : 0 1 : 2717 5442 : Used 1 time 0
+ Sort Area is  m2/pp_reg[11]_1b : 0 2 : 157 5442 : Used 1 time 0
+ Sort Area is  m2/pp_reg[1]_16 : 0 0 : 2568 5442 : Used 1 time 0
+ Sort Area is  m2/pp_reg[1]_16 : 0 1 : 2717 5442 : Used 1 time 0
+ Sort Area is  m2/pp_reg[1]_16 : 0 2 : 157 5442 : Used 1 time 0
+ Sort Area is  m3/pp_reg[11]_11 : 0 0 : 2568 5285 : Used 1 time 0
+ Sort Area is  m3/pp_reg[11]_11 : 0 1 : 2717 5285 : Used 1 time 0
+ Sort Area is  m3/pp_reg[1]_3 : 0 0 : 2568 5285 : Used 1 time 0
+ Sort Area is  m3/pp_reg[1]_3 : 0 1 : 2717 5285 : Used 1 time 0
+ Sort Area is  m1/g0_reg_0 : 0 0 : 2604 2604 : Used 1 time 0
+ Sort Area is  m1/g6_reg_13 : 0 0 : 2604 2604 : Used 1 time 0
+ Sort Area is  m2/g0_reg_15 : 0 0 : 2604 2604 : Used 1 time 0
+ Sort Area is  m2/g6_reg_1c : 0 0 : 2604 2604 : Used 1 time 0
+ Sort Area is  m3/g0_reg_2 : 0 0 : 2604 2604 : Used 1 time 0
+ Sort Area is  m3/g6_reg_14 : 0 0 : 2604 2604 : Used 1 time 0
+---------------------------------------------------------------------------------
+Start ROM, RAM, DSP, Shift Register and Retiming Reporting
+---------------------------------------------------------------------------------
+
+ROM: Preliminary Mapping Report
++------------+------------+---------------+----------------+
+|Module Name | RTL Object | Depth x Width | Implemented As | 
++------------+------------+---------------+----------------+
+|fft_core    | twa_q_reg  | 256x126       | Block RAM      | 
+|fft_core    | twa_q_reg  | 256x126       | Block RAM      | 
++------------+------------+---------------+----------------+
+
+
+Block RAM: Preliminary Mapping Report (see note below)
++------------+------------+------------------------+---+---+------------------------+---+---+------------------+--------+--------+-----------------+
+|Module Name | RTL Object | PORT A (Depth x Width) | W | R | PORT B (Depth x Width) | W | R | Ports driving FF | RAMB18 | RAMB36 | Cascade Heights | 
++------------+------------+------------------------+---+---+------------------------+---+---+------------------+--------+--------+-----------------+
+|fft_core    | m0_reg     | 128 x 128(READ_FIRST)  | W |   | 128 x 128(WRITE_FIRST) |   | R | Port A and B     | 0      | 2      |                 | 
+|fft_core    | m1_reg     | 128 x 128(READ_FIRST)  | W |   | 128 x 128(WRITE_FIRST) |   | R | Port A and B     | 0      | 2      |                 | 
++------------+------------+------------------------+---+---+------------------------+---+---+------------------+--------+--------+-----------------+
+
+Note: The table above is a preliminary report that shows the Block RAMs at the current stage of the synthesis flow. Some Block RAMs may be reimplemented as non Block RAM primitives later in the synthesis flow. Multiple instantiated Block RAMs are reported only once. 
+
+DSP: Preliminary Mapping Report (see note below. The ' indicates corresponding REG is set)
++-----------------+-------------------+--------+--------+--------+--------+--------+------+------+------+------+-------+------+------+
+|Module Name      | DSP Mapping       | A Size | B Size | C Size | D Size | P Size | AREG | BREG | CREG | DREG | ADREG | MREG | PREG | 
++-----------------+-------------------+--------+--------+--------+--------+--------+------+------+------+------+-------+------+------+
+|fxp_butterfly_ki | (A''*B2)'         | 18     | 18     | -      | -      | 36     | 2    | 1    | -    | -    | -     | 1    | 1    | 
+|fxp_butterfly_ki | (A''*B2)'         | 18     | 18     | -      | -      | 36     | 2    | 1    | -    | -    | -     | 1    | 1    | 
+|fxp_butterfly_ki | (A''*B2)'         | 18     | 18     | -      | -      | 36     | 2    | 1    | -    | -    | -     | 1    | 0    | 
+|fxp_butterfly_ki | (PCIN+(A''*B2)')' | 18     | 18     | -      | -      | 37     | 2    | 1    | -    | -    | -     | 1    | 1    | 
+|fxp_butterfly_ki | (A''*B2)'         | 18     | 18     | -      | -      | 36     | 2    | 1    | -    | -    | -     | 1    | 0    | 
+|fxp_butterfly_ki | (PCIN+(A''*B2)')' | 18     | 18     | -      | -      | 37     | 2    | 1    | -    | -    | -     | 1    | 1    | 
+|fxp_butterfly_ki | (PCIN-A:B)'       | 20     | 18     | -      | -      | -1     | 0    | 0    | -    | -    | -     | 0    | 1    | 
+|fxp_butterfly_ki | (A''*B2)'         | 18     | 18     | -      | -      | 36     | 2    | 1    | -    | -    | -     | 1    | 0    | 
+|fxp_butterfly_ki | PCIN+(A''*B2)'    | 18     | 18     | -      | -      | 38     | 2    | 1    | -    | -    | -     | 1    | 0    | 
+|fxp_butterfly_ki | (PCIN+(A''*B2)')' | 18     | 18     | -      | -      | 38     | 2    | 1    | -    | -    | -     | 1    | 1    | 
+|fxp_butterfly_ki | (A''*B2)'         | 18     | 18     | -      | -      | 36     | 2    | 1    | -    | -    | -     | 1    | 0    | 
+|fxp_butterfly_ki | PCIN+(A''*B2)'    | 18     | 18     | -      | -      | 38     | 2    | 1    | -    | -    | -     | 1    | 0    | 
+|fxp_butterfly_ki | (PCIN+(A''*B2)')' | 18     | 18     | -      | -      | 38     | 2    | 1    | -    | -    | -     | 1    | 1    | 
+|fxp_butterfly_ki | (A''*B2)'         | 18     | 18     | -      | -      | 36     | 2    | 1    | -    | -    | -     | 1    | 0    | 
+|fxp_butterfly_ki | PCIN+(A''*B2)'    | 18     | 18     | -      | -      | 38     | 2    | 1    | -    | -    | -     | 1    | 0    | 
+|fxp_butterfly_ki | PCIN+(A''*B2)'    | 18     | 18     | -      | -      | 38     | 2    | 1    | -    | -    | -     | 1    | 0    | 
+|fxp_butterfly_ki | (PCIN+(A''*B2)')' | 18     | 18     | -      | -      | 38     | 2    | 1    | -    | -    | -     | 1    | 1    | 
+|fxp_butterfly_ki | (A''*B2)'         | 18     | 18     | -      | -      | 36     | 2    | 1    | -    | -    | -     | 1    | 0    | 
+|fxp_butterfly_ki | PCIN+(A''*B2)'    | 18     | 18     | -      | -      | 38     | 2    | 1    | -    | -    | -     | 1    | 0    | 
+|fxp_butterfly_ki | PCIN+(A''*B2)'    | 18     | 18     | -      | -      | 38     | 2    | 1    | -    | -    | -     | 1    | 0    | 
+|fxp_butterfly_ki | (PCIN+(A''*B2)')' | 18     | 18     | -      | -      | 38     | 2    | 1    | -    | -    | -     | 1    | 1    | 
+|fxp_butterfly_ki | (A''*B2)'         | 18     | 18     | -      | -      | 36     | 2    | 1    | -    | -    | -     | 1    | 0    | 
+|fxp_butterfly_ki | PCIN+(A''*B2)'    | 18     | 18     | -      | -      | 38     | 2    | 1    | -    | -    | -     | 1    | 0    | 
+|fxp_butterfly_ki | (PCIN+(A''*B2)')' | 18     | 18     | -      | -      | 38     | 2    | 1    | -    | -    | -     | 1    | 1    | 
+|fxp_butterfly_ki | (A''*B2)'         | 18     | 18     | -      | -      | 36     | 2    | 1    | -    | -    | -     | 1    | 0    | 
+|fxp_butterfly_ki | PCIN+(A''*B2)'    | 18     | 18     | -      | -      | 38     | 2    | 1    | -    | -    | -     | 1    | 0    | 
+|fxp_butterfly_ki | (PCIN+(A''*B2)')' | 18     | 18     | -      | -      | 38     | 2    | 1    | -    | -    | -     | 1    | 1    | 
+|fxp_butterfly_ki | (A''*B2)'         | 18     | 18     | -      | -      | 36     | 2    | 1    | -    | -    | -     | 1    | 0    | 
+|fxp_butterfly_ki | (PCIN+(A''*B2)')' | 18     | 18     | -      | -      | 37     | 2    | 1    | -    | -    | -     | 1    | 1    | 
+|fxp_butterfly_ki | (A''*B2)'         | 18     | 18     | -      | -      | 36     | 2    | 1    | -    | -    | -     | 1    | 0    | 
+|fxp_butterfly_ki | (PCIN+(A''*B2)')' | 18     | 18     | -      | -      | 37     | 2    | 1    | -    | -    | -     | 1    | 1    | 
+|fxp_butterfly_ki | (PCIN-A:B)'       | 20     | 18     | -      | -      | -1     | 0    | 0    | -    | -    | -     | 0    | 1    | 
+|fxp_butterfly_ki | (A''*B2)'         | 18     | 18     | -      | -      | 36     | 2    | 1    | -    | -    | -     | 1    | 1    | 
+|fxp_butterfly_ki | (A''*B2)'         | 18     | 18     | -      | -      | 36     | 2    | 1    | -    | -    | -     | 1    | 1    | 
+|fxp_butterfly_ki | (A''*B2)'         | 18     | 18     | -      | -      | 36     | 2    | 1    | -    | -    | -     | 1    | 1    | 
+|fxp_butterfly_ki | (A''*B2)'         | 18     | 18     | -      | -      | 36     | 2    | 1    | -    | -    | -     | 1    | 0    | 
+|fxp_butterfly_ki | (PCIN+(A''*B2)')' | 18     | 18     | -      | -      | 37     | 2    | 1    | -    | -    | -     | 1    | 1    | 
+|fxp_butterfly_ki | (PCIN+A:B)'       | 19     | 18     | -      | -      | -1     | 0    | 0    | -    | -    | -     | 0    | 1    | 
+|fxp_butterfly_ki | (A''*B2)'         | 18     | 18     | -      | -      | 36     | 2    | 1    | -    | -    | -     | 1    | 0    | 
+|fxp_butterfly_ki | PCIN+(A''*B2)'    | 18     | 18     | -      | -      | 38     | 2    | 1    | -    | -    | -     | 1    | 0    | 
+|fxp_butterfly_ki | (PCIN+(A''*B2)')' | 18     | 18     | -      | -      | 38     | 2    | 1    | -    | -    | -     | 1    | 1    | 
+|fxp_butterfly_ki | (A''*B2)'         | 18     | 18     | -      | -      | 36     | 2    | 1    | -    | -    | -     | 1    | 0    | 
+|fxp_butterfly_ki | PCIN+(A''*B2)'    | 18     | 18     | -      | -      | 38     | 2    | 1    | -    | -    | -     | 1    | 0    | 
+|fxp_butterfly_ki | PCIN+(A''*B2)'    | 18     | 18     | -      | -      | 38     | 2    | 1    | -    | -    | -     | 1    | 0    | 
+|fxp_butterfly_ki | (PCIN+(A''*B2)')' | 18     | 18     | -      | -      | 38     | 2    | 1    | -    | -    | -     | 1    | 1    | 
+|fxp_butterfly_ki | (A''*B2)'         | 18     | 18     | -      | -      | 36     | 2    | 1    | -    | -    | -     | 1    | 0    | 
+|fxp_butterfly_ki | PCIN+(A''*B2)'    | 18     | 18     | -      | -      | 38     | 2    | 1    | -    | -    | -     | 1    | 0    | 
+|fxp_butterfly_ki | (PCIN+(A''*B2)')' | 18     | 18     | -      | -      | 38     | 2    | 1    | -    | -    | -     | 1    | 1    | 
+|fxp_butterfly_ki | (A''*B2)'         | 18     | 18     | -      | -      | 36     | 2    | 1    | -    | -    | -     | 1    | 0    | 
+|fxp_butterfly_ki | (PCIN+(A''*B2)')' | 18     | 18     | -      | -      | 37     | 2    | 1    | -    | -    | -     | 1    | 1    | 
+|fxp_butterfly_ki | (PCIN+A:B)'       | 19     | 18     | -      | -      | -1     | 0    | 0    | -    | -    | -     | 0    | 1    | 
+|fxp_butterfly_ki | (A''*B2)'         | 18     | 18     | -      | -      | 36     | 2    | 1    | -    | -    | -     | 1    | 1    | 
++-----------------+-------------------+--------+--------+--------+--------+--------+------+------+------+------+-------+------+------+
+
+Note: The table above is a preliminary report that shows the DSPs inferred at the current stage of the synthesis flow. Some DSP may be reimplemented as non DSP primitives later in the synthesis flow. Multiple instantiated DSPs are reported only once.
+---------------------------------------------------------------------------------
+Finished ROM, RAM, DSP, Shift Register and Retiming Reporting
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start Applying XDC Timing Constraints
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Finished Applying XDC Timing Constraints : Time (s): cpu = 00:00:53 ; elapsed = 00:01:14 . Memory (MB): peak = 2884.621 ; gain = 1129.492
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start Timing Optimization
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Finished Timing Optimization : Time (s): cpu = 00:01:01 ; elapsed = 00:01:22 . Memory (MB): peak = 2997.082 ; gain = 1241.953
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start ROM, RAM, DSP, Shift Register and Retiming Reporting
+---------------------------------------------------------------------------------
+
+Block RAM: Final Mapping Report
++------------+------------+------------------------+---+---+------------------------+---+---+------------------+--------+--------+-----------------+
+|Module Name | RTL Object | PORT A (Depth x Width) | W | R | PORT B (Depth x Width) | W | R | Ports driving FF | RAMB18 | RAMB36 | Cascade Heights | 
++------------+------------+------------------------+---+---+------------------------+---+---+------------------+--------+--------+-----------------+
+|fft_core    | m0_reg     | 128 x 128(READ_FIRST)  | W |   | 128 x 128(WRITE_FIRST) |   | R | Port A and B     | 0      | 2      |                 | 
+|fft_core    | m1_reg     | 128 x 128(READ_FIRST)  | W |   | 128 x 128(WRITE_FIRST) |   | R | Port A and B     | 0      | 2      |                 | 
++------------+------------+------------------------+---+---+------------------------+---+---+------------------+--------+--------+-----------------+
+
+---------------------------------------------------------------------------------
+Finished ROM, RAM, DSP, Shift Register and Retiming Reporting
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start Technology Mapping
+---------------------------------------------------------------------------------
+INFO: [Synth 8-7052] The timing for the instance m0_reg_0 (implemented as a Block RAM) might be sub-optimal as no optional output register could be merged into the ram block. Providing additional output register may help in improving timing.
+INFO: [Synth 8-7052] The timing for the instance m0_reg_1 (implemented as a Block RAM) might be sub-optimal as no optional output register could be merged into the ram block. Providing additional output register may help in improving timing.
+INFO: [Synth 8-7052] The timing for the instance m1_reg_0 (implemented as a Block RAM) might be sub-optimal as no optional output register could be merged into the ram block. Providing additional output register may help in improving timing.
+INFO: [Synth 8-7052] The timing for the instance m1_reg_1 (implemented as a Block RAM) might be sub-optimal as no optional output register could be merged into the ram block. Providing additional output register may help in improving timing.
+---------------------------------------------------------------------------------
+Finished Technology Mapping : Time (s): cpu = 00:01:04 ; elapsed = 00:01:25 . Memory (MB): peak = 2998.758 ; gain = 1243.629
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start IO Insertion
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start Flattening Before IO Insertion
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Finished Flattening Before IO Insertion
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start Final Netlist Cleanup
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Finished Final Netlist Cleanup
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Finished IO Insertion : Time (s): cpu = 00:01:10 ; elapsed = 00:01:32 . Memory (MB): peak = 3196.656 ; gain = 1441.527
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start Renaming Generated Instances
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Finished Renaming Generated Instances : Time (s): cpu = 00:01:10 ; elapsed = 00:01:32 . Memory (MB): peak = 3196.656 ; gain = 1441.527
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start Rebuilding User Hierarchy
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Finished Rebuilding User Hierarchy : Time (s): cpu = 00:01:13 ; elapsed = 00:01:34 . Memory (MB): peak = 3196.656 ; gain = 1441.527
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start Renaming Generated Ports
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Finished Renaming Generated Ports : Time (s): cpu = 00:01:13 ; elapsed = 00:01:34 . Memory (MB): peak = 3196.656 ; gain = 1441.527
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start Handling Custom Attributes
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Finished Handling Custom Attributes : Time (s): cpu = 00:01:13 ; elapsed = 00:01:35 . Memory (MB): peak = 3196.656 ; gain = 1441.527
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start Renaming Generated Nets
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Finished Renaming Generated Nets : Time (s): cpu = 00:01:13 ; elapsed = 00:01:35 . Memory (MB): peak = 3196.656 ; gain = 1441.527
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start ROM, RAM, DSP, Shift Register and Retiming Reporting
+---------------------------------------------------------------------------------
+
+Static Shift Register Report:
++------------+------------------------+--------+-------+--------------+--------------------+-------------------+--------+---------+
+|Module Name | RTL Name               | Length | Width | Reset Signal | Pull out first Reg | Pull out last Reg | SRL16E | SRLC32E | 
++------------+------------------------+--------+-------+--------------+--------------------+-------------------+--------+---------+
+|fft_core    | G_KI.bf/adr_reg[9][63] | 9      | 64    | NO           | NO                 | YES               | 64     | 0       | 
+|fft_core    | G_KI.bf/adi_reg[9][63] | 9      | 64    | NO           | NO                 | YES               | 64     | 0       | 
+|fft_core    | G_KI.bf/po_reg[9]      | 9      | 1     | NO           | NO                 | YES               | 1      | 0       | 
+|fft_core    | dl_a_reg[12][7]        | 13     | 8     | NO           | NO                 | YES               | 8      | 0       | 
+|fft_core    | dl_b_reg[12][7]        | 13     | 7     | NO           | NO                 | YES               | 7      | 0       | 
++------------+------------------------+--------+-------+--------------+--------------------+-------------------+--------+---------+
+
+---------------------------------------------------------------------------------
+Finished ROM, RAM, DSP, Shift Register and Retiming Reporting
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start Writing Synthesis Report
+---------------------------------------------------------------------------------
+
+DSP Final Report (the ' indicates corresponding REG is set)
++-----------------+-------------------+--------+--------+--------+--------+--------+------+------+------+------+-------+------+------+
+|Module Name      | DSP Mapping       | A Size | B Size | C Size | D Size | P Size | AREG | BREG | CREG | DREG | ADREG | MREG | PREG | 
++-----------------+-------------------+--------+--------+--------+--------+--------+------+------+------+------+-------+------+------+
+|fxp_butterfly_ki | (PCIN-(A:B))'     | 30     | 18     | -      | -      | 39     | 0    | 0    | -    | -    | -     | 0    | 1    | 
+|fxp_butterfly_ki | (PCIN-(A:B))'     | 30     | 18     | -      | -      | 39     | 0    | 0    | -    | -    | -     | 0    | 1    | 
+|fxp_butterfly_ki | (PCIN+A:B)'       | 30     | 18     | -      | -      | 39     | 0    | 0    | -    | -    | -     | 0    | 1    | 
+|fxp_butterfly_ki | (PCIN+A:B)'       | 30     | 18     | -      | -      | 39     | 0    | 0    | -    | -    | -     | 0    | 1    | 
+|fxp_butterfly_ki | ((A''*B')')'      | 16     | 16     | -      | -      | 36     | 2    | 1    | -    | -    | -     | 1    | 1    | 
+|fxp_butterfly_ki | (A''*B')'         | 16     | 16     | -      | -      | 0      | 2    | 1    | -    | -    | -     | 0    | 1    | 
+|fxp_butterfly_ki | (PCIN+(A''*B')')' | 16     | 16     | -      | -      | 37     | 2    | 1    | -    | -    | -     | 1    | 1    | 
+|fxp_butterfly_ki | (A''*B')'         | 16     | 16     | -      | -      | 0      | 2    | 1    | -    | -    | -     | 0    | 1    | 
+|fxp_butterfly_ki | PCIN+(A''*B')'    | 16     | 16     | -      | -      | 0      | 2    | 1    | -    | -    | -     | 1    | 0    | 
+|fxp_butterfly_ki | (PCIN+(A''*B')')' | 16     | 16     | -      | -      | 38     | 2    | 1    | -    | -    | -     | 1    | 1    | 
+|fxp_butterfly_ki | (A''*B')'         | 30     | 16     | -      | -      | 0      | 2    | 1    | -    | -    | -     | 0    | 1    | 
+|fxp_butterfly_ki | PCIN+(A''*B')'    | 16     | 18     | -      | -      | 0      | 2    | 1    | -    | -    | -     | 1    | 0    | 
+|fxp_butterfly_ki | PCIN+(A''*B')'    | 16     | 16     | -      | -      | 0      | 2    | 1    | -    | -    | -     | 1    | 0    | 
+|fxp_butterfly_ki | (PCIN+(A''*B')')' | 16     | 16     | -      | -      | 38     | 2    | 1    | -    | -    | -     | 1    | 1    | 
+|fxp_butterfly_ki | (A''*B')'         | 30     | 16     | -      | -      | 0      | 2    | 1    | -    | -    | -     | 0    | 1    | 
+|fxp_butterfly_ki | PCIN+(A''*B')'    | 16     | 18     | -      | -      | 0      | 2    | 1    | -    | -    | -     | 1    | 0    | 
+|fxp_butterfly_ki | (PCIN+(A''*B')')' | 16     | 16     | -      | -      | 38     | 2    | 1    | -    | -    | -     | 1    | 1    | 
+|fxp_butterfly_ki | (A''*B')'         | 16     | 18     | -      | -      | 0      | 2    | 1    | -    | -    | -     | 0    | 1    | 
+|fxp_butterfly_ki | (PCIN+(A''*B')')' | 30     | 16     | -      | -      | 37     | 2    | 1    | -    | -    | -     | 1    | 1    | 
+|fxp_butterfly_ki | ((A''*B')')'      | 30     | 18     | -      | -      | 36     | 2    | 1    | -    | -    | -     | 1    | 1    | 
+|fxp_butterfly_ki | ((A''*B')')'      | 16     | 16     | -      | -      | 36     | 2    | 1    | -    | -    | -     | 1    | 1    | 
+|fxp_butterfly_ki | (A''*B')'         | 16     | 16     | -      | -      | 0      | 2    | 1    | -    | -    | -     | 0    | 1    | 
+|fxp_butterfly_ki | (PCIN+(A''*B')')' | 16     | 16     | -      | -      | 0      | 2    | 1    | -    | -    | -     | 1    | 1    | 
+|fxp_butterfly_ki | (A''*B')'         | 16     | 16     | -      | -      | 0      | 2    | 1    | -    | -    | -     | 0    | 1    | 
+|fxp_butterfly_ki | PCIN+(A''*B')'    | 16     | 16     | -      | -      | 0      | 2    | 1    | -    | -    | -     | 1    | 0    | 
+|fxp_butterfly_ki | (PCIN+(A''*B')')' | 16     | 16     | -      | -      | 38     | 2    | 1    | -    | -    | -     | 1    | 1    | 
+|fxp_butterfly_ki | (A''*B')'         | 30     | 16     | -      | -      | 0      | 2    | 1    | -    | -    | -     | 0    | 1    | 
+|fxp_butterfly_ki | PCIN+(A''*B')'    | 16     | 18     | -      | -      | 0      | 2    | 1    | -    | -    | -     | 1    | 0    | 
+|fxp_butterfly_ki | PCIN+(A''*B')'    | 16     | 16     | -      | -      | 0      | 2    | 1    | -    | -    | -     | 1    | 0    | 
+|fxp_butterfly_ki | (PCIN+(A''*B')')' | 16     | 16     | -      | -      | 38     | 2    | 1    | -    | -    | -     | 1    | 1    | 
+|fxp_butterfly_ki | (A''*B')'         | 30     | 16     | -      | -      | 0      | 2    | 1    | -    | -    | -     | 0    | 1    | 
+|fxp_butterfly_ki | PCIN+(A''*B')'    | 16     | 18     | -      | -      | 0      | 2    | 1    | -    | -    | -     | 1    | 0    | 
+|fxp_butterfly_ki | (PCIN+(A''*B')')' | 16     | 16     | -      | -      | 38     | 2    | 1    | -    | -    | -     | 1    | 1    | 
+|fxp_butterfly_ki | (A''*B')'         | 16     | 18     | -      | -      | 0      | 2    | 1    | -    | -    | -     | 0    | 1    | 
+|fxp_butterfly_ki | (PCIN+(A''*B')')' | 30     | 16     | -      | -      | 0      | 2    | 1    | -    | -    | -     | 1    | 1    | 
+|fxp_butterfly_ki | ((A''*B')')'      | 30     | 18     | -      | -      | 36     | 2    | 1    | -    | -    | -     | 1    | 1    | 
+|fxp_butterfly_ki | ((A''*B')')'      | 16     | 16     | -      | -      | 36     | 2    | 1    | -    | -    | -     | 1    | 1    | 
+|fxp_butterfly_ki | (A''*B')'         | 16     | 16     | -      | -      | 0      | 2    | 1    | -    | -    | -     | 0    | 1    | 
+|fxp_butterfly_ki | (PCIN+(A''*B')')' | 16     | 16     | -      | -      | 37     | 2    | 1    | -    | -    | -     | 1    | 1    | 
+|fxp_butterfly_ki | (A''*B')'         | 16     | 16     | -      | -      | 0      | 2    | 1    | -    | -    | -     | 0    | 1    | 
+|fxp_butterfly_ki | PCIN+(A''*B')'    | 16     | 16     | -      | -      | 0      | 2    | 1    | -    | -    | -     | 1    | 0    | 
+|fxp_butterfly_ki | (PCIN+(A''*B')')' | 16     | 16     | -      | -      | 38     | 2    | 1    | -    | -    | -     | 1    | 1    | 
+|fxp_butterfly_ki | (A''*B')'         | 30     | 16     | -      | -      | 0      | 2    | 1    | -    | -    | -     | 0    | 1    | 
+|fxp_butterfly_ki | PCIN+(A''*B')'    | 16     | 18     | -      | -      | 0      | 2    | 1    | -    | -    | -     | 1    | 0    | 
+|fxp_butterfly_ki | PCIN+(A''*B')'    | 16     | 16     | -      | -      | 0      | 2    | 1    | -    | -    | -     | 1    | 0    | 
+|fxp_butterfly_ki | (PCIN+(A''*B')')' | 16     | 16     | -      | -      | 38     | 2    | 1    | -    | -    | -     | 1    | 1    | 
+|fxp_butterfly_ki | (A''*B')'         | 30     | 16     | -      | -      | 0      | 2    | 1    | -    | -    | -     | 0    | 1    | 
+|fxp_butterfly_ki | PCIN+(A''*B')'    | 16     | 18     | -      | -      | 0      | 2    | 1    | -    | -    | -     | 1    | 0    | 
+|fxp_butterfly_ki | (PCIN+(A''*B')')' | 16     | 16     | -      | -      | 38     | 2    | 1    | -    | -    | -     | 1    | 1    | 
+|fxp_butterfly_ki | (A''*B')'         | 16     | 18     | -      | -      | 0      | 2    | 1    | -    | -    | -     | 0    | 1    | 
+|fxp_butterfly_ki | (PCIN+(A''*B')')' | 30     | 16     | -      | -      | 37     | 2    | 1    | -    | -    | -     | 1    | 1    | 
+|fxp_butterfly_ki | ((A''*B')')'      | 30     | 18     | -      | -      | 36     | 2    | 1    | -    | -    | -     | 1    | 1    | 
++-----------------+-------------------+--------+--------+--------+--------+--------+------+------+------+------+-------+------+------+
+
+
+Report BlackBoxes: 
++-+--------------+----------+
+| |BlackBox name |Instances |
++-+--------------+----------+
++-+--------------+----------+
+
+Report Cell Usage: 
++------+----------------+------+
+|      |Cell            |Count |
++------+----------------+------+
+|1     |CARRY8          |   280|
+|2     |DSP_ALU         |    52|
+|4     |DSP_A_B_DATA    |    52|
+|6     |DSP_C_DATA      |    52|
+|8     |DSP_MULTIPLIER  |    52|
+|10    |DSP_M_DATA      |    52|
+|12    |DSP_OUTPUT      |    52|
+|14    |DSP_PREADD      |    52|
+|15    |DSP_PREADD_DATA |    52|
+|17    |LUT1            |    23|
+|18    |LUT2            |  1943|
+|19    |LUT3            |   992|
+|20    |LUT4            |    71|
+|21    |LUT5            |   570|
+|22    |LUT6            |    34|
+|23    |RAMB36E2        |     6|
+|26    |SRL16E          |   144|
+|27    |FDCE            |    44|
+|28    |FDRE            |  2445|
++------+----------------+------+
+---------------------------------------------------------------------------------
+Finished Writing Synthesis Report : Time (s): cpu = 00:01:13 ; elapsed = 00:01:35 . Memory (MB): peak = 3196.656 ; gain = 1441.527
+---------------------------------------------------------------------------------
+Synthesis finished with 0 errors, 0 critical warnings and 6 warnings.
+Synthesis Optimization Runtime : Time (s): cpu = 00:00:55 ; elapsed = 00:01:24 . Memory (MB): peak = 3196.656 ; gain = 1341.453
+Synthesis Optimization Complete : Time (s): cpu = 00:01:14 ; elapsed = 00:01:35 . Memory (MB): peak = 3196.656 ; gain = 1441.527
+INFO: [Project 1-571] Translating synthesized netlist
+Netlist sorting complete. Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.088 . Memory (MB): peak = 3196.656 ; gain = 0.000
+INFO: [Netlist 29-17] Analyzing 332 Unisim elements for replacement
+INFO: [Netlist 29-28] Unisim Transformation completed in 1 CPU seconds
+INFO: [Project 1-570] Preparing netlist for logic optimization
+Parsing XDC File [C:/ccp_all/reports/fft/clock.xdc]
+create_clock: Time (s): cpu = 00:00:07 ; elapsed = 00:00:07 . Memory (MB): peak = 3196.656 ; gain = 0.000
+Finished Parsing XDC File [C:/ccp_all/reports/fft/clock.xdc]
+INFO: [Opt 31-138] Pushed 0 inverter(s) to 0 load pin(s).
+INFO: [Opt 31-422] The CLOCK_DOMAINS attribute on the BRAM cell twa_q_reg_0 has been changed from INDEPENDENT to COMMON to match the clocking topology used for the BRAM.
+INFO: [Opt 31-422] The CLOCK_DOMAINS attribute on the BRAM cell twa_q_reg_1 has been changed from INDEPENDENT to COMMON to match the clocking topology used for the BRAM.
+Netlist sorting complete. Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.004 . Memory (MB): peak = 3196.656 ; gain = 0.000
+INFO: [Project 1-111] Unisim Transformation Summary:
+  A total of 52 instances were transformed.
+  DSP48E2 => DSP48E2 (DSP_ALU, DSP_A_B_DATA, DSP_C_DATA, DSP_MULTIPLIER, DSP_M_DATA, DSP_OUTPUT, DSP_PREADD, DSP_PREADD_DATA): 52 instances
+
+Synth Design complete | Checksum: e2cb4352
+INFO: [Common 17-83] Releasing license: Synthesis
+30 Infos, 8 Warnings, 0 Critical Warnings and 0 Errors encountered.
+synth_design completed successfully
+synth_design: Time (s): cpu = 00:01:34 ; elapsed = 00:01:59 . Memory (MB): peak = 3196.656 ; gain = 2659.625
+# report_utilization -file $out/utilization_synth.rpt
+# write_checkpoint -force $out/post_synth.dcp
+INFO: [Timing 38-35] Done setting XDC timing constraints.
+INFO: [Timing 38-480] Writing timing data to binary archive.
+Write ShapeDB Complete: Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.026 . Memory (MB): peak = 3196.656 ; gain = 0.000
+INFO: [Common 17-1381] The checkpoint 'C:/ccp_all/reports/fft/post_synth.dcp' has been generated.
+write_checkpoint: Time (s): cpu = 00:00:21 ; elapsed = 00:00:20 . Memory (MB): peak = 3196.656 ; gain = 0.000
+# opt_design
+Command: opt_design
+Attempting to get a license for feature 'Implementation' and/or device 'xczu7ev'
+INFO: [Common 17-349] Got license for feature 'Implementation' and/or device 'xczu7ev'
+Running DRC as a precondition to command opt_design
+
+Starting DRC Task
+INFO: [DRC 23-27] Running DRC with 2 threads
+WARNING: [DRC 23-814] Not all possible (connectivity based) DRCs may have been run because this design is seen as Out of Context.
+INFO: [Project 1-461] DRC finished with 0 Errors
+INFO: [Project 1-462] Please refer to the DRC report (report_drc) for more information.
+
+Time (s): cpu = 00:00:01 ; elapsed = 00:00:01 . Memory (MB): peak = 3196.656 ; gain = 0.000
+
+Starting Cache Timing Information Task
+Ending Cache Timing Information Task | Checksum: 1f8740c75
+
+Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.013 . Memory (MB): peak = 3196.656 ; gain = 0.000
+
+Starting Logic Optimization Task
+
+Phase 1 Initialization
+
+Phase 1.1 Core Generation And Design Setup
+Phase 1.1 Core Generation And Design Setup | Checksum: 1f8740c75
+
+Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.027 . Memory (MB): peak = 3196.656 ; gain = 0.000
+
+Phase 1.2 Setup Constraints And Sort Netlist
+Phase 1.2 Setup Constraints And Sort Netlist | Checksum: 1f8740c75
+
+Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.039 . Memory (MB): peak = 3196.656 ; gain = 0.000
+Phase 1 Initialization | Checksum: 1f8740c75
+
+Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.042 . Memory (MB): peak = 3196.656 ; gain = 0.000
+
+Phase 2 Timer Update And Timing Data Collection
+
+Phase 2.1 Detect if minReqCache needed
+Phase 2.1 Detect if minReqCache needed | Checksum: 1f8740c75
+
+Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.096 . Memory (MB): peak = 3196.656 ; gain = 0.000
+
+Phase 2.2 Timer Update
+Phase 2.2 Timer Update | Checksum: 1f8740c75
+
+Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.124 . Memory (MB): peak = 3196.656 ; gain = 0.000
+Phase 2 Timer Update And Timing Data Collection | Checksum: 1f8740c75
+
+Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.129 . Memory (MB): peak = 3196.656 ; gain = 0.000
+
+Phase 3 Retarget
+INFO: [Opt 31-1851] Number of loadless carry chains removed were: 0
+INFO: [Opt 31-1834] Total Chains To Be Transformed Were: 0 AND Number of Transformed insts Created are: 0
+INFO: [Opt 31-138] Pushed 1 inverter(s) to 44 load pin(s).
+INFO: [Opt 31-49] Retargeted 0 cell(s).
+Phase 3 Retarget | Checksum: 2859feb00
+
+Time (s): cpu = 00:00:01 ; elapsed = 00:00:00.362 . Memory (MB): peak = 3196.656 ; gain = 0.000
+Retarget | Checksum: 2859feb00
+INFO: [Opt 31-389] Phase Retarget created 0 cells and removed 2 cells
+
+Phase 4 Constant propagation
+INFO: [Opt 31-138] Pushed 0 inverter(s) to 0 load pin(s).
+Phase 4 Constant propagation | Checksum: 22890a364
+
+Time (s): cpu = 00:00:01 ; elapsed = 00:00:00.448 . Memory (MB): peak = 3196.656 ; gain = 0.000
+Constant propagation | Checksum: 22890a364
+INFO: [Opt 31-389] Phase Constant propagation created 0 cells and removed 0 cells
+
+Phase 5 Sweep
+INFO: [Constraints 18-11670] Building netlist checker database with flags, 0x8
+Done building netlist checker database: Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.009 . Memory (MB): peak = 3196.656 ; gain = 0.000
+Phase 5 Sweep | Checksum: 23824a7d1
+
+Time (s): cpu = 00:00:01 ; elapsed = 00:00:00.657 . Memory (MB): peak = 3196.656 ; gain = 0.000
+Sweep | Checksum: 23824a7d1
+INFO: [Opt 31-389] Phase Sweep created 0 cells and removed 0 cells
+
+Phase 6 BUFG optimization
+INFO: [Opt 31-1077] Phase BUFG optimization inserted 0 global clock buffer(s) for CLOCK_LOW_FANOUT.
+Phase 6 BUFG optimization | Checksum: 23824a7d1
+
+Time (s): cpu = 00:00:01 ; elapsed = 00:00:00.759 . Memory (MB): peak = 3196.656 ; gain = 0.000
+BUFG optimization | Checksum: 23824a7d1
+INFO: [Opt 31-662] Phase BUFG optimization created 0 cells of which 0 are BUFGs and removed 0 cells.
+
+Phase 7 Shift Register Optimization
+INFO: [Opt 31-1064] SRL Remap converted 0 SRLs to 0 registers and converted 0 registers of register chains to 0 SRLs
+Phase 7 Shift Register Optimization | Checksum: 23824a7d1
+
+Time (s): cpu = 00:00:01 ; elapsed = 00:00:00.798 . Memory (MB): peak = 3196.656 ; gain = 0.000
+Shift Register Optimization | Checksum: 23824a7d1
+INFO: [Opt 31-389] Phase Shift Register Optimization created 0 cells and removed 0 cells
+
+Phase 8 Post Processing Netlist
+Phase 8 Post Processing Netlist | Checksum: 23824a7d1
+
+Time (s): cpu = 00:00:01 ; elapsed = 00:00:00.889 . Memory (MB): peak = 3196.656 ; gain = 0.000
+Post Processing Netlist | Checksum: 23824a7d1
+INFO: [Opt 31-389] Phase Post Processing Netlist created 0 cells and removed 0 cells
+
+Phase 9 Finalization
+
+Phase 9.1 Finalizing Design Cores and Updating Shapes
+Phase 9.1 Finalizing Design Cores and Updating Shapes | Checksum: 2afdfddf1
+
+Time (s): cpu = 00:00:01 ; elapsed = 00:00:01 . Memory (MB): peak = 3196.656 ; gain = 0.000
+
+Phase 9.2 Verifying Netlist Connectivity
+
+Starting Connectivity Check Task
+
+Time (s): cpu = 00:00:01 ; elapsed = 00:00:00.036 . Memory (MB): peak = 3196.656 ; gain = 0.000
+Phase 9.2 Verifying Netlist Connectivity | Checksum: 2afdfddf1
+
+Time (s): cpu = 00:00:02 ; elapsed = 00:00:01 . Memory (MB): peak = 3196.656 ; gain = 0.000
+Phase 9 Finalization | Checksum: 2afdfddf1
+
+Time (s): cpu = 00:00:02 ; elapsed = 00:00:01 . Memory (MB): peak = 3196.656 ; gain = 0.000
+Opt_design Change Summary
+=========================
+
+
+-------------------------------------------------------------------------------------------------------------------------
+|  Phase                        |  #Cells created  |  #Cells Removed  |  #Constrained objects preventing optimizations  |
+-------------------------------------------------------------------------------------------------------------------------
+|  Retarget                     |               0  |               2  |                                              0  |
+|  Constant propagation         |               0  |               0  |                                              0  |
+|  Sweep                        |               0  |               0  |                                              0  |
+|  BUFG optimization            |               0  |               0  |                                              0  |
+|  Shift Register Optimization  |               0  |               0  |                                              0  |
+|  Post Processing Netlist      |               0  |               0  |                                              0  |
+-------------------------------------------------------------------------------------------------------------------------
+
+
+Ending Logic Optimization Task | Checksum: 2afdfddf1
+
+Time (s): cpu = 00:00:02 ; elapsed = 00:00:01 . Memory (MB): peak = 3196.656 ; gain = 0.000
+
+Starting Power Optimization Task
+INFO: [Pwropt 34-132] Skipping clock gating for clocks with a period < 2.00 ns.
+INFO: [Pwropt 34-9] Applying IDT optimizations ...
+INFO: [Pwropt 34-10] Applying ODC optimizations ...
+INFO: [Timing 38-35] Done setting XDC timing constraints.
+Running Vector-less Activity Propagation...
+
+Finished Running Vector-less Activity Propagation
+
+
+Starting PowerOpt Patch Enables Task
+INFO: [Pwropt 34-162] WRITE_MODE attribute of 0 BRAM(s) out of a total of 6 has been updated to save power. Run report_power_opt to get a complete listing of the BRAMs updated.
+INFO: [Pwropt 34-201] Structural ODC has moved 0 WE to EN ports
+Number of BRAM Ports augmented: 0 newly gated: 0 Total Ports: 12
+Ending PowerOpt Patch Enables Task | Checksum: 2afdfddf1
+
+Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.101 . Memory (MB): peak = 3205.375 ; gain = 0.000
+Ending Power Optimization Task | Checksum: 2afdfddf1
+
+Time (s): cpu = 00:00:12 ; elapsed = 00:00:09 . Memory (MB): peak = 3205.375 ; gain = 8.719
+
+Starting Final Cleanup Task
+Ending Final Cleanup Task | Checksum: 2afdfddf1
+
+Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.003 . Memory (MB): peak = 3205.375 ; gain = 0.000
+Netlist sorting complete. Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.004 . Memory (MB): peak = 3205.375 ; gain = 0.000
+INFO: [Common 17-83] Releasing license: Implementation
+25 Infos, 1 Warnings, 0 Critical Warnings and 0 Errors encountered.
+opt_design completed successfully
+opt_design: Time (s): cpu = 00:00:19 ; elapsed = 00:00:16 . Memory (MB): peak = 3205.375 ; gain = 8.719
+# place_design
+Command: place_design
+Attempting to get a license for feature 'Implementation' and/or device 'xczu7ev'
+INFO: [Common 17-349] Got license for feature 'Implementation' and/or device 'xczu7ev'
+INFO: [Common 17-83] Releasing license: Implementation
+INFO: [DRC 23-27] Running DRC with 2 threads
+WARNING: [DRC 23-814] Not all possible (connectivity based) DRCs may have been run because this design is seen as Out of Context.
+INFO: [Vivado_Tcl 4-198] DRC finished with 0 Errors
+INFO: [Vivado_Tcl 4-199] Please refer to the DRC report (report_drc) for more information.
+INFO: [Timing 38-35] Done setting XDC timing constraints.
+Running DRC as a precondition to command place_design
+INFO: [DRC 23-27] Running DRC with 2 threads
+WARNING: [DRC 23-814] Not all possible (connectivity based) DRCs may have been run because this design is seen as Out of Context.
+INFO: [Vivado_Tcl 4-198] DRC finished with 0 Errors
+INFO: [Vivado_Tcl 4-199] Please refer to the DRC report (report_drc) for more information.
+INFO: [Place 30-611] Multithreading enabled for place_design using a maximum of 2 CPUs
+
+Starting Placer Task
+
+Phase 1 Placer Initialization
+
+Phase 1.1 Placer Initialization Netlist Sorting
+Netlist sorting complete. Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.004 . Memory (MB): peak = 3205.375 ; gain = 0.000
+Phase 1.1 Placer Initialization Netlist Sorting | Checksum: 1b2ba6018
+
+Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.017 . Memory (MB): peak = 3205.375 ; gain = 0.000
+Netlist sorting complete. Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.004 . Memory (MB): peak = 3205.375 ; gain = 0.000
+
+Phase 1.2 IO Placement/ Clock Placement/ Build Placer Device
+Phase 1.2 IO Placement/ Clock Placement/ Build Placer Device | Checksum: 125a4bbf6
+
+Time (s): cpu = 00:00:14 ; elapsed = 00:00:14 . Memory (MB): peak = 3758.238 ; gain = 552.863
+
+Phase 1.3 Build Placer Netlist Model
+Phase 1.3 Build Placer Netlist Model | Checksum: 207ccdfb5
+
+Time (s): cpu = 00:00:23 ; elapsed = 00:00:20 . Memory (MB): peak = 3758.238 ; gain = 552.863
+
+Phase 1.4 Constrain Clocks/Macros
+Phase 1.4 Constrain Clocks/Macros | Checksum: 207ccdfb5
+
+Time (s): cpu = 00:00:23 ; elapsed = 00:00:20 . Memory (MB): peak = 3758.238 ; gain = 552.863
+Phase 1 Placer Initialization | Checksum: 207ccdfb5
+
+Time (s): cpu = 00:00:23 ; elapsed = 00:00:20 . Memory (MB): peak = 3758.238 ; gain = 552.863
+
+Phase 2 Global Placement
+
+Phase 2.1 Floorplanning
+
+Phase 2.1.1 Partition Driven Placement
+
+Phase 2.1.1.1 PBP: Partition Driven Placement
+Phase 2.1.1.1 PBP: Partition Driven Placement | Checksum: 1c75e0244
+
+Time (s): cpu = 00:00:24 ; elapsed = 00:00:21 . Memory (MB): peak = 3758.238 ; gain = 552.863
+
+Phase 2.1.1.2 PBP: Clock Region Placement
+INFO: [Place 30-3164] Check ILP status : ILP-based clock placer is skipped.
+Phase 2.1.1.2 PBP: Clock Region Placement | Checksum: 129d1214c
+
+Time (s): cpu = 00:00:25 ; elapsed = 00:00:22 . Memory (MB): peak = 3758.238 ; gain = 552.863
+
+Phase 2.1.1.3 PBP: Compute Congestion
+Phase 2.1.1.3 PBP: Compute Congestion | Checksum: 129d1214c
+
+Time (s): cpu = 00:00:41 ; elapsed = 00:00:30 . Memory (MB): peak = 3758.238 ; gain = 552.863
+
+Phase 2.1.1.4 PBP: UpdateTiming
+Phase 2.1.1.4 PBP: UpdateTiming | Checksum: 12ffc2768
+
+Time (s): cpu = 00:00:42 ; elapsed = 00:00:31 . Memory (MB): peak = 3758.238 ; gain = 552.863
+
+Phase 2.1.1.5 PBP: Add part constraints
+Phase 2.1.1.5 PBP: Add part constraints | Checksum: 12ffc2768
+
+Time (s): cpu = 00:00:42 ; elapsed = 00:00:31 . Memory (MB): peak = 3758.238 ; gain = 552.863
+Phase 2.1.1 Partition Driven Placement | Checksum: 12ffc2768
+
+Time (s): cpu = 00:00:42 ; elapsed = 00:00:31 . Memory (MB): peak = 3758.238 ; gain = 552.863
+Phase 2.1 Floorplanning | Checksum: 21f55dd2c
+
+Time (s): cpu = 00:00:42 ; elapsed = 00:00:31 . Memory (MB): peak = 3758.238 ; gain = 552.863
+
+Phase 2.2 Update Timing before SLR Path Opt
+Phase 2.2 Update Timing before SLR Path Opt | Checksum: 21f55dd2c
+
+Time (s): cpu = 00:00:42 ; elapsed = 00:00:31 . Memory (MB): peak = 3758.238 ; gain = 552.863
+
+Phase 2.3 Post-Processing in Floorplanning
+Phase 2.3 Post-Processing in Floorplanning | Checksum: 21f55dd2c
+
+Time (s): cpu = 00:00:42 ; elapsed = 00:00:31 . Memory (MB): peak = 3758.238 ; gain = 552.863
+
+Phase 2.4 Global Place Phase1
+Phase 2.4 Global Place Phase1 | Checksum: 2534e026c
+
+Time (s): cpu = 00:01:42 ; elapsed = 00:01:05 . Memory (MB): peak = 3758.238 ; gain = 552.863
+
+Phase 2.5 Global Place Phase2
+
+Phase 2.5.1 UpdateTiming Before Physical Synthesis
+Phase 2.5.1 UpdateTiming Before Physical Synthesis | Checksum: 28045046f
+
+Time (s): cpu = 00:01:48 ; elapsed = 00:01:08 . Memory (MB): peak = 3758.238 ; gain = 552.863
+
+Phase 2.5.2 Physical Synthesis In Placer
+INFO: [Physopt 32-1035] Found 0 LUTNM shape to break, 134 LUT instances to create LUTNM shape
+INFO: [Physopt 32-1044] Break lutnm for timing: one critical 0, two critical 0, total 0, new lutff created 0
+INFO: [Physopt 32-1138] End 1 Pass. Optimized 66 nets or LUTs. Breaked 0 LUT, combined 66 existing LUTs and moved 0 existing LUT
+INFO: [Physopt 32-670] No setup violation found.  Equivalent Driver Rewiring was not performed.
+INFO: [Physopt 32-65] No nets found for high-fanout optimization.
+INFO: [Physopt 32-232] Optimized 0 net. Created 0 new instance.
+INFO: [Physopt 32-775] End 1 Pass. Optimized 0 net or cell. Created 0 new cell, deleted 0 existing cell and moved 0 existing cell
+INFO: [Physopt 32-670] No setup violation found.  DSP Register Optimization was not performed.
+INFO: [Physopt 32-670] No setup violation found.  Shift Register to Pipeline Optimization was not performed.
+INFO: [Physopt 32-670] No setup violation found.  Shift Register Optimization was not performed.
+INFO: [Physopt 32-670] No setup violation found.  BRAM Register Optimization was not performed.
+INFO: [Physopt 32-670] No setup violation found.  URAM Register Optimization was not performed.
+INFO: [Physopt 32-949] No candidate nets found for dynamic/static region interface net replication
+INFO: [Physopt 32-775] End 1 Pass. Optimized 0 net or cell. Created 0 new cell, deleted 0 existing cell and moved 0 existing cell
+Netlist sorting complete. Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.004 . Memory (MB): peak = 3758.238 ; gain = 0.000
+
+Summary of Physical Synthesis Optimizations
+============================================
+
+
+-----------------------------------------------------------------------------------------------------------------------------------------------------------
+|  Optimization                                     |  Added Cells  |  Removed Cells  |  Optimized Cells/Nets  |  Dont Touch  |  Iterations  |  Elapsed   |
+-----------------------------------------------------------------------------------------------------------------------------------------------------------
+|  LUT Combining                                    |            0  |             66  |                    66  |           0  |           1  |  00:00:00  |
+|  Retime                                           |            0  |              0  |                     0  |           0  |           1  |  00:00:00  |
+|  Equivalent Driver Rewiring                       |            0  |              0  |                     0  |           0  |           0  |  00:00:00  |
+|  Very High Fanout                                 |            0  |              0  |                     0  |           0  |           1  |  00:00:00  |
+|  DSP Register                                     |            0  |              0  |                     0  |           0  |           0  |  00:00:00  |
+|  Shift Register to Pipeline                       |            0  |              0  |                     0  |           0  |           0  |  00:00:00  |
+|  Shift Register                                   |            0  |              0  |                     0  |           0  |           0  |  00:00:00  |
+|  BRAM Register                                    |            0  |              0  |                     0  |           0  |           0  |  00:00:00  |
+|  URAM Register                                    |            0  |              0  |                     0  |           0  |           0  |  00:00:00  |
+|  Dynamic/Static Region Interface Net Replication  |            0  |              0  |                     0  |           0  |           1  |  00:00:00  |
+|  Total                                            |            0  |             66  |                    66  |           0  |           4  |  00:00:00  |
+-----------------------------------------------------------------------------------------------------------------------------------------------------------
+
+
+Phase 2.5.2 Physical Synthesis In Placer | Checksum: 2a6183867
+
+Time (s): cpu = 00:01:52 ; elapsed = 00:01:11 . Memory (MB): peak = 3758.238 ; gain = 552.863
+Phase 2.5 Global Place Phase2 | Checksum: 298def4c8
+
+Time (s): cpu = 00:02:09 ; elapsed = 00:01:21 . Memory (MB): peak = 3758.238 ; gain = 552.863
+Phase 2 Global Placement | Checksum: 298def4c8
+
+Time (s): cpu = 00:02:09 ; elapsed = 00:01:21 . Memory (MB): peak = 3758.238 ; gain = 552.863
+
+Phase 3 Detail Placement
+
+Phase 3.1 Commit Multi Column Macros
+Phase 3.1 Commit Multi Column Macros | Checksum: 277bc5c89
+
+Time (s): cpu = 00:02:29 ; elapsed = 00:01:32 . Memory (MB): peak = 3758.238 ; gain = 552.863
+
+Phase 3.2 Commit Most Macros & LUTRAMs
+Phase 3.2 Commit Most Macros & LUTRAMs | Checksum: 24deab178
+
+Time (s): cpu = 00:02:31 ; elapsed = 00:01:33 . Memory (MB): peak = 3758.238 ; gain = 552.863
+
+Phase 3.3 Small Shape DP
+
+Phase 3.3.1 Small Shape Clustering
+Phase 3.3.1 Small Shape Clustering | Checksum: 26f33bb5c
+
+Time (s): cpu = 00:03:10 ; elapsed = 00:01:55 . Memory (MB): peak = 3758.238 ; gain = 552.863
+
+Phase 3.3.2 Slice Area Swap
+
+Phase 3.3.2.1 Slice Area Swap Initial
+Phase 3.3.2.1 Slice Area Swap Initial | Checksum: 28eb3540b
+
+Time (s): cpu = 00:03:30 ; elapsed = 00:02:05 . Memory (MB): peak = 3758.238 ; gain = 552.863
+Phase 3.3.2 Slice Area Swap | Checksum: 28eb3540b
+
+Time (s): cpu = 00:03:30 ; elapsed = 00:02:06 . Memory (MB): peak = 3758.238 ; gain = 552.863
+Phase 3.3 Small Shape DP | Checksum: 29d561e70
+
+Time (s): cpu = 00:04:10 ; elapsed = 00:02:27 . Memory (MB): peak = 3758.238 ; gain = 552.863
+
+Phase 3.4 Re-assign LUT pins
+Phase 3.4 Re-assign LUT pins | Checksum: 218ad6f27
+
+Time (s): cpu = 00:04:11 ; elapsed = 00:02:28 . Memory (MB): peak = 3758.238 ; gain = 552.863
+
+Phase 3.5 Pipeline Register Optimization
+Phase 3.5 Pipeline Register Optimization | Checksum: 2a10a46cf
+
+Time (s): cpu = 00:04:11 ; elapsed = 00:02:28 . Memory (MB): peak = 3758.238 ; gain = 552.863
+Phase 3 Detail Placement | Checksum: 2a10a46cf
+
+Time (s): cpu = 00:04:11 ; elapsed = 00:02:28 . Memory (MB): peak = 3758.238 ; gain = 552.863
+
+Phase 4 Post Placement Optimization and Clean-Up
+
+Phase 4.1 Post Commit Optimization
+INFO: [Timing 38-35] Done setting XDC timing constraints.
+
+Phase 4.1.1 Post Placement Optimization
+Post Placement Optimization Initialization | Checksum: 27bf32485
+
+Phase 4.1.1.1 BUFG Insertion
+
+Starting Physical Synthesis Task
+
+Phase 1 Physical Synthesis Initialization
+INFO: [Physopt 32-721] Multithreading enabled for phys_opt_design using a maximum of 2 CPUs
+INFO: [Physopt 32-619] Estimated Timing Summary | WNS=7.247 | TNS=0.000 |
+Phase 1 Physical Synthesis Initialization | Checksum: 243757a5e
+
+Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.515 . Memory (MB): peak = 3765.781 ; gain = 0.000
+INFO: [Place 46-56] BUFG insertion identified 0 candidate nets. Inserted BUFG: 0, Replicated BUFG Driver: 0, Skipped due to Placement/Routing Conflicts: 0, Skipped due to Timing Degradation: 0, Skipped due to netlist editing failed: 0.
+Ending Physical Synthesis Task | Checksum: 280f3a648
+
+Time (s): cpu = 00:00:01 ; elapsed = 00:00:00.604 . Memory (MB): peak = 3765.781 ; gain = 0.000
+Phase 4.1.1.1 BUFG Insertion | Checksum: 27bf32485
+
+Time (s): cpu = 00:04:46 ; elapsed = 00:02:50 . Memory (MB): peak = 3765.781 ; gain = 560.406
+
+Phase 4.1.1.2 Post Placement Timing Optimization
+INFO: [Place 30-746] Post Placement Timing Summary WNS=7.247. For the most accurate timing information please run report_timing.
+Phase 4.1.1.2 Post Placement Timing Optimization | Checksum: 2136088bc
+
+Time (s): cpu = 00:04:46 ; elapsed = 00:02:50 . Memory (MB): peak = 3765.781 ; gain = 560.406
+
+Time (s): cpu = 00:04:46 ; elapsed = 00:02:50 . Memory (MB): peak = 3765.781 ; gain = 560.406
+Phase 4.1 Post Commit Optimization | Checksum: 2136088bc
+
+Time (s): cpu = 00:04:47 ; elapsed = 00:02:50 . Memory (MB): peak = 3765.781 ; gain = 560.406
+
+Phase 4.2 Post Placement Cleanup
+Phase 4.2 Post Placement Cleanup | Checksum: 2136088bc
+
+Time (s): cpu = 00:05:13 ; elapsed = 00:03:07 . Memory (MB): peak = 3783.648 ; gain = 578.273
+
+Phase 4.3 Placer Reporting
+
+Phase 4.3.1 Print Estimated Congestion
+INFO: [Place 30-612] Post-Placement Estimated Congestion 
+ ________________________________________________________________________
+|           | Global Congestion | Long Congestion   | Short Congestion  |
+| Direction | Region Size       | Region Size       | Region Size       |
+|___________|___________________|___________________|___________________|
+|      North|                1x1|                1x1|                1x1|
+|___________|___________________|___________________|___________________|
+|      South|                1x1|                1x1|                1x1|
+|___________|___________________|___________________|___________________|
+|       East|                1x1|                1x1|                2x2|
+|___________|___________________|___________________|___________________|
+|       West|                1x1|                1x1|                4x4|
+|___________|___________________|___________________|___________________|
+
+Phase 4.3.1 Print Estimated Congestion | Checksum: 2136088bc
+
+Time (s): cpu = 00:05:13 ; elapsed = 00:03:07 . Memory (MB): peak = 3783.648 ; gain = 578.273
+Phase 4.3 Placer Reporting | Checksum: 2136088bc
+
+Time (s): cpu = 00:05:13 ; elapsed = 00:03:07 . Memory (MB): peak = 3783.648 ; gain = 578.273
+
+Phase 4.4 Final Placement Cleanup
+Netlist sorting complete. Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.004 . Memory (MB): peak = 3783.648 ; gain = 0.000
+
+Time (s): cpu = 00:05:13 ; elapsed = 00:03:07 . Memory (MB): peak = 3783.648 ; gain = 578.273
+Phase 4 Post Placement Optimization and Clean-Up | Checksum: 259866bf5
+
+Time (s): cpu = 00:05:13 ; elapsed = 00:03:07 . Memory (MB): peak = 3783.648 ; gain = 578.273
+Ending Placer Task | Checksum: 1c9f40ba8
+
+Time (s): cpu = 00:05:13 ; elapsed = 00:03:07 . Memory (MB): peak = 3783.648 ; gain = 578.273
+31 Infos, 2 Warnings, 0 Critical Warnings and 0 Errors encountered.
+place_design completed successfully
+place_design: Time (s): cpu = 00:05:22 ; elapsed = 00:03:13 . Memory (MB): peak = 3783.648 ; gain = 578.273
+# phys_opt_design
+Command: phys_opt_design
+Attempting to get a license for feature 'Implementation' and/or device 'xczu7ev'
+INFO: [Common 17-349] Got license for feature 'Implementation' and/or device 'xczu7ev'
+
+Starting Initial Update Timing Task
+WARNING: [Timing 38-242] The property HD.CLK_SRC of clock port "clk" is not set. In out-of-context mode, this prevents timing estimation for clock delay/skew
+Resolution: Set the HD.CLK_SRC property of the out-of-context port to the location of the clock buffer instance in the top-level design
+
+Time (s): cpu = 00:00:04 ; elapsed = 00:00:03 . Memory (MB): peak = 3783.648 ; gain = 0.000
+INFO: [Vivado_Tcl 4-2279] Estimated Timing Summary | WNS= 7.247 | TNS= 0.000 | 
+INFO: [Vivado_Tcl 4-383] Design worst setup slack (WNS) is greater than or equal to 0.000 ns. All physical synthesis setup optimizations will be skipped.
+INFO: [Vivado_Tcl 4-232] No setup violation found. The netlist was not modified.
+INFO: [Common 17-83] Releasing license: Implementation
+5 Infos, 1 Warnings, 0 Critical Warnings and 0 Errors encountered.
+phys_opt_design completed successfully
+# route_design
+Command: route_design
+Attempting to get a license for feature 'Implementation' and/or device 'xczu7ev'
+INFO: [Common 17-349] Got license for feature 'Implementation' and/or device 'xczu7ev'
+
+
+Starting Routing Task
+INFO: [Route 35-254] Multithreading enabled for route_design using a maximum of 2 CPUs
+
+Phase 1 Build RT Design
+Checksum: PlaceDB: 3923ba7e ConstDB: 0 ShapeSum: 9450e3a8 RouteDB: fc7f6d82
+Nodegraph reading from file.  Time (s): cpu = 00:00:02 ; elapsed = 00:00:01 . Memory (MB): peak = 3783.648 ; gain = 0.000
+WARNING: [Route 35-197] Clock port "clk" does not have an associated HD.CLK_SRC. Without this constraint, timing analysis may not be accurate and upstream checks cannot be done to ensure correct clock placement.
+WARNING: [Route 35-198] Port "rst_n" does not have an associated HD.PARTPIN_LOCS, which will prevent the partial routing of the signal "rst_n". Without this partial route, timing analysis to/from this port will not be accurate, and no routing information for this port can be exported.
+WARNING: [Route 35-198] Port "start" does not have an associated HD.PARTPIN_LOCS, which will prevent the partial routing of the signal "start". Without this partial route, timing analysis to/from this port will not be accurate, and no routing information for this port can be exported.
+WARNING: [Route 35-198] Port "inv" does not have an associated HD.PARTPIN_LOCS, which will prevent the partial routing of the signal "inv". Without this partial route, timing analysis to/from this port will not be accurate, and no routing information for this port can be exported.
+WARNING: [Route 35-198] Port "ext_valid" does not have an associated HD.PARTPIN_LOCS, which will prevent the partial routing of the signal "ext_valid". Without this partial route, timing analysis to/from this port will not be accurate, and no routing information for this port can be exported.
+WARNING: [Route 35-198] Port "ext_en" does not have an associated HD.PARTPIN_LOCS, which will prevent the partial routing of the signal "ext_en". Without this partial route, timing analysis to/from this port will not be accurate, and no routing information for this port can be exported.
+WARNING: [Route 35-198] Port "ld_data[83]" does not have an associated HD.PARTPIN_LOCS, which will prevent the partial routing of the signal "ld_data[83]". Without this partial route, timing analysis to/from this port will not be accurate, and no routing information for this port can be exported.
+WARNING: [Route 35-198] Port "ld_data[93]" does not have an associated HD.PARTPIN_LOCS, which will prevent the partial routing of the signal "ld_data[93]". Without this partial route, timing analysis to/from this port will not be accurate, and no routing information for this port can be exported.
+WARNING: [Route 35-198] Port "ld_data[119]" does not have an associated HD.PARTPIN_LOCS, which will prevent the partial routing of the signal "ld_data[119]". Without this partial route, timing analysis to/from this port will not be accurate, and no routing information for this port can be exported.
+WARNING: [Route 35-198] Port "ld_en" does not have an associated HD.PARTPIN_LOCS, which will prevent the partial routing of the signal "ld_en". Without this partial route, timing analysis to/from this port will not be accurate, and no routing information for this port can be exported.
+WARNING: [Route 35-198] Port "ld_data[100]" does not have an associated HD.PARTPIN_LOCS, which will prevent the partial routing of the signal "ld_data[100]". Without this partial route, timing analysis to/from this port will not be accurate, and no routing information for this port can be exported.
+WARNING: [Route 35-198] Port "ld_data[85]" does not have an associated HD.PARTPIN_LOCS, which will prevent the partial routing of the signal "ld_data[85]". Without this partial route, timing analysis to/from this port will not be accurate, and no routing information for this port can be exported.
+WARNING: [Route 35-198] Port "ld_data[99]" does not have an associated HD.PARTPIN_LOCS, which will prevent the partial routing of the signal "ld_data[99]". Without this partial route, timing analysis to/from this port will not be accurate, and no routing information for this port can be exported.
+WARNING: [Route 35-198] Port "ld_data[114]" does not have an associated HD.PARTPIN_LOCS, which will prevent the partial routing of the signal "ld_data[114]". Without this partial route, timing analysis to/from this port will not be accurate, and no routing information for this port can be exported.
+WARNING: [Route 35-198] Port "ld_data[117]" does not have an associated HD.PARTPIN_LOCS, which will prevent the partial routing of the signal "ld_data[117]". Without this partial route, timing analysis to/from this port will not be accurate, and no routing information for this port can be exported.
+WARNING: [Route 35-198] Port "ld_data[86]" does not have an associated HD.PARTPIN_LOCS, which will prevent the partial routing of the signal "ld_data[86]". Without this partial route, timing analysis to/from this port will not be accurate, and no routing information for this port can be exported.
+WARNING: [Route 35-198] Port "ld_data[90]" does not have an associated HD.PARTPIN_LOCS, which will prevent the partial routing of the signal "ld_data[90]". Without this partial route, timing analysis to/from this port will not be accurate, and no routing information for this port can be exported.
+WARNING: [Route 35-198] Port "ld_data[96]" does not have an associated HD.PARTPIN_LOCS, which will prevent the partial routing of the signal "ld_data[96]". Without this partial route, timing analysis to/from this port will not be accurate, and no routing information for this port can be exported.
+WARNING: [Route 35-198] Port "ld_data[106]" does not have an associated HD.PARTPIN_LOCS, which will prevent the partial routing of the signal "ld_data[106]". Without this partial route, timing analysis to/from this port will not be accurate, and no routing information for this port can be exported.
+WARNING: [Route 35-198] Port "ld_data[102]" does not have an associated HD.PARTPIN_LOCS, which will prevent the partial routing of the signal "ld_data[102]". Without this partial route, timing analysis to/from this port will not be accurate, and no routing information for this port can be exported.
+WARNING: [Route 35-198] Port "ld_data[108]" does not have an associated HD.PARTPIN_LOCS, which will prevent the partial routing of the signal "ld_data[108]". Without this partial route, timing analysis to/from this port will not be accurate, and no routing information for this port can be exported.
+WARNING: [Route 35-198] Port "ld_data[110]" does not have an associated HD.PARTPIN_LOCS, which will prevent the partial routing of the signal "ld_data[110]". Without this partial route, timing analysis to/from this port will not be accurate, and no routing information for this port can be exported.
+WARNING: [Route 35-198] Port "ld_data[118]" does not have an associated HD.PARTPIN_LOCS, which will prevent the partial routing of the signal "ld_data[118]". Without this partial route, timing analysis to/from this port will not be accurate, and no routing information for this port can be exported.
+WARNING: [Route 35-198] Port "ld_data[120]" does not have an associated HD.PARTPIN_LOCS, which will prevent the partial routing of the signal "ld_data[120]". Without this partial route, timing analysis to/from this port will not be accurate, and no routing information for this port can be exported.
+WARNING: [Route 35-198] Port "rd_addr[7]" does not have an associated HD.PARTPIN_LOCS, which will prevent the partial routing of the signal "rd_addr[7]". Without this partial route, timing analysis to/from this port will not be accurate, and no routing information for this port can be exported.
+WARNING: [Route 35-198] Port "rd_addr[6]" does not have an associated HD.PARTPIN_LOCS, which will prevent the partial routing of the signal "rd_addr[6]". Without this partial route, timing analysis to/from this port will not be accurate, and no routing information for this port can be exported.
+WARNING: [Route 35-198] Port "rd_addr[5]" does not have an associated HD.PARTPIN_LOCS, which will prevent the partial routing of the signal "rd_addr[5]". Without this partial route, timing analysis to/from this port will not be accurate, and no routing information for this port can be exported.
+WARNING: [Route 35-198] Port "rd_addr[3]" does not have an associated HD.PARTPIN_LOCS, which will prevent the partial routing of the signal "rd_addr[3]". Without this partial route, timing analysis to/from this port will not be accurate, and no routing information for this port can be exported.
+WARNING: [Route 35-198] Port "rd_addr[2]" does not have an associated HD.PARTPIN_LOCS, which will prevent the partial routing of the signal "rd_addr[2]". Without this partial route, timing analysis to/from this port will not be accurate, and no routing information for this port can be exported.
+WARNING: [Route 35-198] Port "rd_addr[4]" does not have an associated HD.PARTPIN_LOCS, which will prevent the partial routing of the signal "rd_addr[4]". Without this partial route, timing analysis to/from this port will not be accurate, and no routing information for this port can be exported.
+WARNING: [Route 35-198] Port "rd_addr[1]" does not have an associated HD.PARTPIN_LOCS, which will prevent the partial routing of the signal "rd_addr[1]". Without this partial route, timing analysis to/from this port will not be accurate, and no routing information for this port can be exported.
+WARNING: [Route 35-198] Port "ext_a[115]" does not have an associated HD.PARTPIN_LOCS, which will prevent the partial routing of the signal "ext_a[115]". Without this partial route, timing analysis to/from this port will not be accurate, and no routing information for this port can be exported.
+WARNING: [Route 35-198] Port "ext_a[113]" does not have an associated HD.PARTPIN_LOCS, which will prevent the partial routing of the signal "ext_a[113]". Without this partial route, timing analysis to/from this port will not be accurate, and no routing information for this port can be exported.
+WARNING: [Route 35-198] Port "ext_b[115]" does not have an associated HD.PARTPIN_LOCS, which will prevent the partial routing of the signal "ext_b[115]". Without this partial route, timing analysis to/from this port will not be accurate, and no routing information for this port can be exported.
+WARNING: [Route 35-198] Port "ext_b[113]" does not have an associated HD.PARTPIN_LOCS, which will prevent the partial routing of the signal "ext_b[113]". Without this partial route, timing analysis to/from this port will not be accurate, and no routing information for this port can be exported.
+WARNING: [Route 35-198] Port "ld_data[111]" does not have an associated HD.PARTPIN_LOCS, which will prevent the partial routing of the signal "ld_data[111]". Without this partial route, timing analysis to/from this port will not be accurate, and no routing information for this port can be exported.
+WARNING: [Route 35-198] Port "ld_data[113]" does not have an associated HD.PARTPIN_LOCS, which will prevent the partial routing of the signal "ld_data[113]". Without this partial route, timing analysis to/from this port will not be accurate, and no routing information for this port can be exported.
+WARNING: [Route 35-198] Port "ld_data[126]" does not have an associated HD.PARTPIN_LOCS, which will prevent the partial routing of the signal "ld_data[126]". Without this partial route, timing analysis to/from this port will not be accurate, and no routing information for this port can be exported.
+WARNING: [Route 35-198] Port "ld_data[127]" does not have an associated HD.PARTPIN_LOCS, which will prevent the partial routing of the signal "ld_data[127]". Without this partial route, timing analysis to/from this port will not be accurate, and no routing information for this port can be exported.
+WARNING: [Route 35-198] Port "ld_data[98]" does not have an associated HD.PARTPIN_LOCS, which will prevent the partial routing of the signal "ld_data[98]". Without this partial route, timing analysis to/from this port will not be accurate, and no routing information for this port can be exported.
+WARNING: [Route 35-198] Port "ld_data[124]" does not have an associated HD.PARTPIN_LOCS, which will prevent the partial routing of the signal "ld_data[124]". Without this partial route, timing analysis to/from this port will not be accurate, and no routing information for this port can be exported.
+WARNING: [Route 35-198] Port "ld_data[125]" does not have an associated HD.PARTPIN_LOCS, which will prevent the partial routing of the signal "ld_data[125]". Without this partial route, timing analysis to/from this port will not be accurate, and no routing information for this port can be exported.
+WARNING: [Route 35-198] Port "ld_data[115]" does not have an associated HD.PARTPIN_LOCS, which will prevent the partial routing of the signal "ld_data[115]". Without this partial route, timing analysis to/from this port will not be accurate, and no routing information for this port can be exported.
+WARNING: [Route 35-198] Port "ext_a[109]" does not have an associated HD.PARTPIN_LOCS, which will prevent the partial routing of the signal "ext_a[109]". Without this partial route, timing analysis to/from this port will not be accurate, and no routing information for this port can be exported.
+WARNING: [Route 35-198] Port "ext_a[101]" does not have an associated HD.PARTPIN_LOCS, which will prevent the partial routing of the signal "ext_a[101]". Without this partial route, timing analysis to/from this port will not be accurate, and no routing information for this port can be exported.
+WARNING: [Route 35-198] Port "ext_b[109]" does not have an associated HD.PARTPIN_LOCS, which will prevent the partial routing of the signal "ext_b[109]". Without this partial route, timing analysis to/from this port will not be accurate, and no routing information for this port can be exported.
+WARNING: [Route 35-198] Port "ext_b[101]" does not have an associated HD.PARTPIN_LOCS, which will prevent the partial routing of the signal "ext_b[101]". Without this partial route, timing analysis to/from this port will not be accurate, and no routing information for this port can be exported.
+WARNING: [Route 35-198] Port "ld_addr[7]" does not have an associated HD.PARTPIN_LOCS, which will prevent the partial routing of the signal "ld_addr[7]". Without this partial route, timing analysis to/from this port will not be accurate, and no routing information for this port can be exported.
+WARNING: [Route 35-198] Port "ld_addr[6]" does not have an associated HD.PARTPIN_LOCS, which will prevent the partial routing of the signal "ld_addr[6]". Without this partial route, timing analysis to/from this port will not be accurate, and no routing information for this port can be exported.
+WARNING: [Route 35-198] Port "ld_addr[5]" does not have an associated HD.PARTPIN_LOCS, which will prevent the partial routing of the signal "ld_addr[5]". Without this partial route, timing analysis to/from this port will not be accurate, and no routing information for this port can be exported.
+WARNING: [Route 35-198] Port "ld_addr[4]" does not have an associated HD.PARTPIN_LOCS, which will prevent the partial routing of the signal "ld_addr[4]". Without this partial route, timing analysis to/from this port will not be accurate, and no routing information for this port can be exported.
+WARNING: [Route 35-198] Port "ld_addr[0]" does not have an associated HD.PARTPIN_LOCS, which will prevent the partial routing of the signal "ld_addr[0]". Without this partial route, timing analysis to/from this port will not be accurate, and no routing information for this port can be exported.
+WARNING: [Route 35-198] Port "ld_addr[1]" does not have an associated HD.PARTPIN_LOCS, which will prevent the partial routing of the signal "ld_addr[1]". Without this partial route, timing analysis to/from this port will not be accurate, and no routing information for this port can be exported.
+WARNING: [Route 35-198] Port "ld_addr[2]" does not have an associated HD.PARTPIN_LOCS, which will prevent the partial routing of the signal "ld_addr[2]". Without this partial route, timing analysis to/from this port will not be accurate, and no routing information for this port can be exported.
+WARNING: [Route 35-198] Port "ld_addr[3]" does not have an associated HD.PARTPIN_LOCS, which will prevent the partial routing of the signal "ld_addr[3]". Without this partial route, timing analysis to/from this port will not be accurate, and no routing information for this port can be exported.
+WARNING: [Route 35-198] Port "ld_data[77]" does not have an associated HD.PARTPIN_LOCS, which will prevent the partial routing of the signal "ld_data[77]". Without this partial route, timing analysis to/from this port will not be accurate, and no routing information for this port can be exported.
+WARNING: [Route 35-198] Port "ld_data[87]" does not have an associated HD.PARTPIN_LOCS, which will prevent the partial routing of the signal "ld_data[87]". Without this partial route, timing analysis to/from this port will not be accurate, and no routing information for this port can be exported.
+WARNING: [Route 35-198] Port "ld_data[92]" does not have an associated HD.PARTPIN_LOCS, which will prevent the partial routing of the signal "ld_data[92]". Without this partial route, timing analysis to/from this port will not be accurate, and no routing information for this port can be exported.
+WARNING: [Route 35-198] Port "ld_data[97]" does not have an associated HD.PARTPIN_LOCS, which will prevent the partial routing of the signal "ld_data[97]". Without this partial route, timing analysis to/from this port will not be accurate, and no routing information for this port can be exported.
+WARNING: [Route 35-198] Port "ld_data[101]" does not have an associated HD.PARTPIN_LOCS, which will prevent the partial routing of the signal "ld_data[101]". Without this partial route, timing analysis to/from this port will not be accurate, and no routing information for this port can be exported.
+WARNING: [Route 35-198] Port "ld_data[105]" does not have an associated HD.PARTPIN_LOCS, which will prevent the partial routing of the signal "ld_data[105]". Without this partial route, timing analysis to/from this port will not be accurate, and no routing information for this port can be exported.
+WARNING: [Route 35-198] Port "ld_data[107]" does not have an associated HD.PARTPIN_LOCS, which will prevent the partial routing of the signal "ld_data[107]". Without this partial route, timing analysis to/from this port will not be accurate, and no routing information for this port can be exported.
+WARNING: [Route 35-198] Port "ld_data[109]" does not have an associated HD.PARTPIN_LOCS, which will prevent the partial routing of the signal "ld_data[109]". Without this partial route, timing analysis to/from this port will not be accurate, and no routing information for this port can be exported.
+WARNING: [Route 35-198] Port "ld_data[81]" does not have an associated HD.PARTPIN_LOCS, which will prevent the partial routing of the signal "ld_data[81]". Without this partial route, timing analysis to/from this port will not be accurate, and no routing information for this port can be exported.
+WARNING: [Route 35-198] Port "ld_data[89]" does not have an associated HD.PARTPIN_LOCS, which will prevent the partial routing of the signal "ld_data[89]". Without this partial route, timing analysis to/from this port will not be accurate, and no routing information for this port can be exported.
+WARNING: [Route 35-198] Port "ld_data[121]" does not have an associated HD.PARTPIN_LOCS, which will prevent the partial routing of the signal "ld_data[121]". Without this partial route, timing analysis to/from this port will not be accurate, and no routing information for this port can be exported.
+WARNING: [Route 35-198] Port "ext_a[125]" does not have an associated HD.PARTPIN_LOCS, which will prevent the partial routing of the signal "ext_a[125]". Without this partial route, timing analysis to/from this port will not be accurate, and no routing information for this port can be exported.
+WARNING: [Route 35-198] Port "ext_a[119]" does not have an associated HD.PARTPIN_LOCS, which will prevent the partial routing of the signal "ext_a[119]". Without this partial route, timing analysis to/from this port will not be accurate, and no routing information for this port can be exported.
+WARNING: [Route 35-198] Port "ext_a[117]" does not have an associated HD.PARTPIN_LOCS, which will prevent the partial routing of the signal "ext_a[117]". Without this partial route, timing analysis to/from this port will not be accurate, and no routing information for this port can be exported.
+WARNING: [Route 35-198] Port "ext_b[125]" does not have an associated HD.PARTPIN_LOCS, which will prevent the partial routing of the signal "ext_b[125]". Without this partial route, timing analysis to/from this port will not be accurate, and no routing information for this port can be exported.
+WARNING: [Route 35-198] Port "ext_b[119]" does not have an associated HD.PARTPIN_LOCS, which will prevent the partial routing of the signal "ext_b[119]". Without this partial route, timing analysis to/from this port will not be accurate, and no routing information for this port can be exported.
+WARNING: [Route 35-198] Port "ext_b[117]" does not have an associated HD.PARTPIN_LOCS, which will prevent the partial routing of the signal "ext_b[117]". Without this partial route, timing analysis to/from this port will not be accurate, and no routing information for this port can be exported.
+WARNING: [Route 35-198] Port "ld_data[95]" does not have an associated HD.PARTPIN_LOCS, which will prevent the partial routing of the signal "ld_data[95]". Without this partial route, timing analysis to/from this port will not be accurate, and no routing information for this port can be exported.
+WARNING: [Route 35-198] Port "ld_data[116]" does not have an associated HD.PARTPIN_LOCS, which will prevent the partial routing of the signal "ld_data[116]". Without this partial route, timing analysis to/from this port will not be accurate, and no routing information for this port can be exported.
+WARNING: [Route 35-198] Port "ld_data[122]" does not have an associated HD.PARTPIN_LOCS, which will prevent the partial routing of the signal "ld_data[122]". Without this partial route, timing analysis to/from this port will not be accurate, and no routing information for this port can be exported.
+WARNING: [Route 35-198] Port "ld_data[123]" does not have an associated HD.PARTPIN_LOCS, which will prevent the partial routing of the signal "ld_data[123]". Without this partial route, timing analysis to/from this port will not be accurate, and no routing information for this port can be exported.
+WARNING: [Route 35-198] Port "ld_data[104]" does not have an associated HD.PARTPIN_LOCS, which will prevent the partial routing of the signal "ld_data[104]". Without this partial route, timing analysis to/from this port will not be accurate, and no routing information for this port can be exported.
+WARNING: [Route 35-198] Port "ext_a[93]" does not have an associated HD.PARTPIN_LOCS, which will prevent the partial routing of the signal "ext_a[93]". Without this partial route, timing analysis to/from this port will not be accurate, and no routing information for this port can be exported.
+WARNING: [Route 35-198] Port "ext_a[85]" does not have an associated HD.PARTPIN_LOCS, which will prevent the partial routing of the signal "ext_a[85]". Without this partial route, timing analysis to/from this port will not be accurate, and no routing information for this port can be exported.
+WARNING: [Route 35-198] Port "ext_b[93]" does not have an associated HD.PARTPIN_LOCS, which will prevent the partial routing of the signal "ext_b[93]". Without this partial route, timing analysis to/from this port will not be accurate, and no routing information for this port can be exported.
+WARNING: [Route 35-198] Port "ext_b[85]" does not have an associated HD.PARTPIN_LOCS, which will prevent the partial routing of the signal "ext_b[85]". Without this partial route, timing analysis to/from this port will not be accurate, and no routing information for this port can be exported.
+WARNING: [Route 35-198] Port "ld_data[91]" does not have an associated HD.PARTPIN_LOCS, which will prevent the partial routing of the signal "ld_data[91]". Without this partial route, timing analysis to/from this port will not be accurate, and no routing information for this port can be exported.
+WARNING: [Route 35-198] Port "ld_data[94]" does not have an associated HD.PARTPIN_LOCS, which will prevent the partial routing of the signal "ld_data[94]". Without this partial route, timing analysis to/from this port will not be accurate, and no routing information for this port can be exported.
+WARNING: [Route 35-198] Port "ld_data[112]" does not have an associated HD.PARTPIN_LOCS, which will prevent the partial routing of the signal "ld_data[112]". Without this partial route, timing analysis to/from this port will not be accurate, and no routing information for this port can be exported.
+WARNING: [Route 35-198] Port "ld_data[103]" does not have an associated HD.PARTPIN_LOCS, which will prevent the partial routing of the signal "ld_data[103]". Without this partial route, timing analysis to/from this port will not be accurate, and no routing information for this port can be exported.
+WARNING: [Route 35-198] Port "ext_a[124]" does not have an associated HD.PARTPIN_LOCS, which will prevent the partial routing of the signal "ext_a[124]". Without this partial route, timing analysis to/from this port will not be accurate, and no routing information for this port can be exported.
+WARNING: [Route 35-198] Port "ext_a[87]" does not have an associated HD.PARTPIN_LOCS, which will prevent the partial routing of the signal "ext_a[87]". Without this partial route, timing analysis to/from this port will not be accurate, and no routing information for this port can be exported.
+WARNING: [Route 35-198] Port "ext_a[86]" does not have an associated HD.PARTPIN_LOCS, which will prevent the partial routing of the signal "ext_a[86]". Without this partial route, timing analysis to/from this port will not be accurate, and no routing information for this port can be exported.
+WARNING: [Route 35-198] Port "ext_b[87]" does not have an associated HD.PARTPIN_LOCS, which will prevent the partial routing of the signal "ext_b[87]". Without this partial route, timing analysis to/from this port will not be accurate, and no routing information for this port can be exported.
+WARNING: [Route 35-198] Port "ext_b[86]" does not have an associated HD.PARTPIN_LOCS, which will prevent the partial routing of the signal "ext_b[86]". Without this partial route, timing analysis to/from this port will not be accurate, and no routing information for this port can be exported.
+WARNING: [Route 35-198] Port "ld_data[73]" does not have an associated HD.PARTPIN_LOCS, which will prevent the partial routing of the signal "ld_data[73]". Without this partial route, timing analysis to/from this port will not be accurate, and no routing information for this port can be exported.
+WARNING: [Route 35-198] Port "ld_data[84]" does not have an associated HD.PARTPIN_LOCS, which will prevent the partial routing of the signal "ld_data[84]". Without this partial route, timing analysis to/from this port will not be accurate, and no routing information for this port can be exported.
+WARNING: [Route 35-198] Port "ext_b[124]" does not have an associated HD.PARTPIN_LOCS, which will prevent the partial routing of the signal "ext_b[124]". Without this partial route, timing analysis to/from this port will not be accurate, and no routing information for this port can be exported.
+WARNING: [Route 35-198] Port "ext_b[107]" does not have an associated HD.PARTPIN_LOCS, which will prevent the partial routing of the signal "ext_b[107]". Without this partial route, timing analysis to/from this port will not be accurate, and no routing information for this port can be exported.
+WARNING: [Route 35-198] Port "ld_data[88]" does not have an associated HD.PARTPIN_LOCS, which will prevent the partial routing of the signal "ld_data[88]". Without this partial route, timing analysis to/from this port will not be accurate, and no routing information for this port can be exported.
+WARNING: [Route 35-198] Port "ext_a[127]" does not have an associated HD.PARTPIN_LOCS, which will prevent the partial routing of the signal "ext_a[127]". Without this partial route, timing analysis to/from this port will not be accurate, and no routing information for this port can be exported.
+WARNING: [Route 35-198] Port "ext_b[127]" does not have an associated HD.PARTPIN_LOCS, which will prevent the partial routing of the signal "ext_b[127]". Without this partial route, timing analysis to/from this port will not be accurate, and no routing information for this port can be exported.
+WARNING: [Route 35-198] Port "ext_a[116]" does not have an associated HD.PARTPIN_LOCS, which will prevent the partial routing of the signal "ext_a[116]". Without this partial route, timing analysis to/from this port will not be accurate, and no routing information for this port can be exported.
+WARNING: [Route 35-198] Port "ext_a[107]" does not have an associated HD.PARTPIN_LOCS, which will prevent the partial routing of the signal "ext_a[107]". Without this partial route, timing analysis to/from this port will not be accurate, and no routing information for this port can be exported.
+WARNING: [Route 35-198] Port "ext_a[84]" does not have an associated HD.PARTPIN_LOCS, which will prevent the partial routing of the signal "ext_a[84]". Without this partial route, timing analysis to/from this port will not be accurate, and no routing information for this port can be exported.
+WARNING: [Route 35-198] Port "ext_b[116]" does not have an associated HD.PARTPIN_LOCS, which will prevent the partial routing of the signal "ext_b[116]". Without this partial route, timing analysis to/from this port will not be accurate, and no routing information for this port can be exported.
+INFO: [Common 17-14] Message 'Route 35-198' appears 100 times and further instances of the messages will be disabled. Use the Tcl command set_msg_config to change the current settings.
+Post Restoration Checksum: NetGraph: 65a15645 | NumContArr: 646a45b7 | Constraints: c2a8fa9d | Timing: c2a8fa9d
+Phase 1 Build RT Design | Checksum: 24f5d9136
+
+Time (s): cpu = 00:00:11 ; elapsed = 00:00:08 . Memory (MB): peak = 3783.648 ; gain = 0.000
+
+Phase 2 Router Initialization
+
+Phase 2.1 Fix Topology Constraints
+Phase 2.1 Fix Topology Constraints | Checksum: 24f5d9136
+
+Time (s): cpu = 00:00:11 ; elapsed = 00:00:08 . Memory (MB): peak = 3783.648 ; gain = 0.000
+
+Phase 2.2 Pre Route Cleanup
+Phase 2.2 Pre Route Cleanup | Checksum: 24f5d9136
+
+Time (s): cpu = 00:00:11 ; elapsed = 00:00:08 . Memory (MB): peak = 3783.648 ; gain = 0.000
+
+Phase 2.3 Global Clock Net Routing
+Phase 2.3 Global Clock Net Routing | Checksum: 24f5d9136
+
+Time (s): cpu = 00:00:13 ; elapsed = 00:00:09 . Memory (MB): peak = 3783.648 ; gain = 0.000
+
+Phase 2.4 Update Timing
+Phase 2.4 Update Timing | Checksum: 274a95af5
+
+Time (s): cpu = 00:00:15 ; elapsed = 00:00:10 . Memory (MB): peak = 3783.648 ; gain = 0.000
+INFO: [Route 35-416] Intermediate Timing Summary | WNS=7.377  | TNS=0.000  | WHS=0.033  | THS=0.000  |
+
+
+Phase 2.5 Soft Constraint Pins - Fast Budgeting
+Phase 2.5 Soft Constraint Pins - Fast Budgeting | Checksum: 1c7a86fd3
+
+Time (s): cpu = 00:00:20 ; elapsed = 00:00:13 . Memory (MB): peak = 3783.648 ; gain = 0.000
+
+Router Utilization Summary
+  Global Vertical Routing Utilization    = 0 %
+  Global Horizontal Routing Utilization  = 0 %
+  Routable Net Status*
+  *Does not include unroutable nets such as driverless and loadless.
+  Run report_route_status for detailed report.
+  Number of Failed Nets               = 6547
+    (Failed Nets is the sum of unrouted and partially routed nets)
+  Number of Unrouted Nets             = 6027
+  Number of Partially Routed Nets     = 520
+  Number of Node Overlaps             = 0
+
+Phase 2 Router Initialization | Checksum: 1c7a86fd3
+
+Time (s): cpu = 00:00:22 ; elapsed = 00:00:14 . Memory (MB): peak = 3783.648 ; gain = 0.000
+
+Phase 3 Global Routing
+Phase 3 Global Routing | Checksum: 1c7a86fd3
+
+Time (s): cpu = 00:00:22 ; elapsed = 00:00:14 . Memory (MB): peak = 3783.648 ; gain = 0.000
+
+Phase 4 Initial Routing
+
+Phase 4.1 Initial Net Routing Pass
+Phase 4.1 Initial Net Routing Pass | Checksum: 255b950dc
+
+Time (s): cpu = 00:00:26 ; elapsed = 00:00:17 . Memory (MB): peak = 3783.648 ; gain = 0.000
+Phase 4 Initial Routing | Checksum: 190fc42b2
+
+Time (s): cpu = 00:00:26 ; elapsed = 00:00:17 . Memory (MB): peak = 3783.648 ; gain = 0.000
+
+Phase 5 Rip-up And Reroute
+
+Phase 5.1 Global Iteration 0
+ Number of Nodes with overlaps = 389
+ Number of Nodes with overlaps = 6
+ Number of Nodes with overlaps = 0
+INFO: [Route 35-416] Intermediate Timing Summary | WNS=6.378  | TNS=0.000  | WHS=0.042  | THS=0.000  |
+
+Phase 5.1 Global Iteration 0 | Checksum: 20b4927ed
+
+Time (s): cpu = 00:00:34 ; elapsed = 00:00:21 . Memory (MB): peak = 3783.648 ; gain = 0.000
+
+Phase 5.2 Additional Iteration for Hold
+Phase 5.2 Additional Iteration for Hold | Checksum: 22bbf9204
+
+Time (s): cpu = 00:00:34 ; elapsed = 00:00:21 . Memory (MB): peak = 3783.648 ; gain = 0.000
+Phase 5 Rip-up And Reroute | Checksum: 22bbf9204
+
+Time (s): cpu = 00:00:34 ; elapsed = 00:00:21 . Memory (MB): peak = 3783.648 ; gain = 0.000
+
+Phase 6 Delay and Skew Optimization
+
+Phase 6.1 Delay CleanUp
+Phase 6.1 Delay CleanUp | Checksum: 22bbf9204
+
+Time (s): cpu = 00:00:34 ; elapsed = 00:00:21 . Memory (MB): peak = 3783.648 ; gain = 0.000
+
+Phase 6.2 Clock Skew Optimization
+Phase 6.2 Clock Skew Optimization | Checksum: 22bbf9204
+
+Time (s): cpu = 00:00:34 ; elapsed = 00:00:21 . Memory (MB): peak = 3783.648 ; gain = 0.000
+Phase 6 Delay and Skew Optimization | Checksum: 22bbf9204
+
+Time (s): cpu = 00:00:34 ; elapsed = 00:00:21 . Memory (MB): peak = 3783.648 ; gain = 0.000
+
+Phase 7 Post Hold Fix
+
+Phase 7.1 Hold Fix Iter
+INFO: [Route 35-416] Intermediate Timing Summary | WNS=6.378  | TNS=0.000  | WHS=0.042  | THS=0.000  |
+
+Phase 7.1 Hold Fix Iter | Checksum: 2d38bfd83
+
+Time (s): cpu = 00:00:36 ; elapsed = 00:00:23 . Memory (MB): peak = 3783.648 ; gain = 0.000
+Phase 7 Post Hold Fix | Checksum: 2d38bfd83
+
+Time (s): cpu = 00:00:36 ; elapsed = 00:00:23 . Memory (MB): peak = 3783.648 ; gain = 0.000
+
+Phase 8 Route finalize
+
+Router Utilization Summary
+  Global Vertical Routing Utilization    = 0.413454 %
+  Global Horizontal Routing Utilization  = 0.427338 %
+  Routable Net Status*
+  *Does not include unroutable nets such as driverless and loadless.
+  Run report_route_status for detailed report.
+  Number of Failed Nets               = 0
+    (Failed Nets is the sum of unrouted and partially routed nets)
+  Number of Unrouted Nets             = 0
+  Number of Partially Routed Nets     = 0
+  Number of Node Overlaps             = 0
+
+Phase 8 Route finalize | Checksum: 2d38bfd83
+
+Time (s): cpu = 00:00:37 ; elapsed = 00:00:23 . Memory (MB): peak = 3783.648 ; gain = 0.000
+
+Phase 9 Verifying routed nets
+
+ Verification completed successfully
+Phase 9 Verifying routed nets | Checksum: 2d38bfd83
+
+Time (s): cpu = 00:00:37 ; elapsed = 00:00:23 . Memory (MB): peak = 3783.648 ; gain = 0.000
+
+Phase 10 Depositing Routes
+Phase 10 Depositing Routes | Checksum: 2d38bfd83
+
+Time (s): cpu = 00:00:38 ; elapsed = 00:00:24 . Memory (MB): peak = 3783.648 ; gain = 0.000
+
+Phase 11 Resolve XTalk
+Phase 11 Resolve XTalk | Checksum: 2d38bfd83
+
+Time (s): cpu = 00:00:38 ; elapsed = 00:00:24 . Memory (MB): peak = 3783.648 ; gain = 0.000
+
+Phase 12 Post Process Routing
+Phase 12 Post Process Routing | Checksum: 2d38bfd83
+
+Time (s): cpu = 00:00:38 ; elapsed = 00:00:24 . Memory (MB): peak = 3783.648 ; gain = 0.000
+
+Phase 13 Post Router Timing
+INFO: [Route 35-57] Estimated Timing Summary | WNS=6.378  | TNS=0.000  | WHS=0.042  | THS=0.000  |
+
+INFO: [Route 35-327] The final timing numbers are based on the router estimated timing analysis. For a complete and accurate timing signoff, please run report_timing_summary.
+Phase 13 Post Router Timing | Checksum: 2d38bfd83
+
+Time (s): cpu = 00:00:38 ; elapsed = 00:00:24 . Memory (MB): peak = 3783.648 ; gain = 0.000
+Total Elapsed time in route_design: 23.718 secs
+
+Phase 14 Post-Route Event Processing
+Phase 14 Post-Route Event Processing | Checksum: 17bfe0de0
+
+Time (s): cpu = 00:00:38 ; elapsed = 00:00:24 . Memory (MB): peak = 3783.648 ; gain = 0.000
+INFO: [Route 35-16] Router Completed Successfully
+Ending Routing Task | Checksum: 17bfe0de0
+
+Time (s): cpu = 00:00:38 ; elapsed = 00:00:24 . Memory (MB): peak = 3783.648 ; gain = 0.000
+
+Routing Is Done.
+INFO: [Common 17-83] Releasing license: Implementation
+10 Infos, 101 Warnings, 0 Critical Warnings and 0 Errors encountered.
+route_design completed successfully
+route_design: Time (s): cpu = 00:00:38 ; elapsed = 00:00:24 . Memory (MB): peak = 3783.648 ; gain = 0.000
+# report_utilization -file $out/utilization_route.rpt
+# report_utilization -hierarchical -file $out/utilization_hier.rpt
+# report_timing_summary -file $out/timing.rpt
+INFO: [Timing 38-91] UpdateTimingParams: Speed grade: -2, Temperature grade: E, Delay Type: min_max.
+INFO: [Timing 38-191] Multithreading enabled for timing update using a maximum of 2 CPUs
+WARNING: [Timing 38-242] The property HD.CLK_SRC of clock port "clk" is not set. In out-of-context mode, this prevents timing estimation for clock delay/skew
+Resolution: Set the HD.CLK_SRC property of the out-of-context port to the location of the clock buffer instance in the top-level design
+# report_drc -file $out/drc.rpt
+Command: report_drc -file C:/ccp_all/reports/fft/drc.rpt
+INFO: [IP_Flow 19-234] Refreshing IP repositories
+INFO: [IP_Flow 19-1704] No user IP repositories specified
+INFO: [IP_Flow 19-2313] Loaded Vivado IP repository 'C:/AMDDesignTools/2025.2/Vivado/data/ip'.
+INFO: [DRC 23-27] Running DRC with 2 threads
+WARNING: [DRC 23-814] Not all possible (connectivity based) DRCs may have been run because this design is seen as Out of Context.
+INFO: [Vivado_Tcl 2-168] The results of DRC are in file C:/ccp_all/reports/fft/drc.rpt.
+report_drc completed successfully
+report_drc: Time (s): cpu = 00:00:07 ; elapsed = 00:00:05 . Memory (MB): peak = 3783.648 ; gain = 0.000
+# write_checkpoint -force $out/post_route.dcp
+INFO: [Timing 38-480] Writing timing data to binary archive.
+Write ShapeDB Complete: Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.026 . Memory (MB): peak = 3783.648 ; gain = 0.000
+Wrote PlaceDB: Time (s): cpu = 00:00:01 ; elapsed = 00:00:00.658 . Memory (MB): peak = 3783.648 ; gain = 0.000
+Wrote PulsedLatchDB: Time (s): cpu = 00:00:00 ; elapsed = 00:00:00 . Memory (MB): peak = 3783.648 ; gain = 0.000
+Writing XDEF routing.
+Writing XDEF routing logical nets.
+Writing XDEF routing special nets.
+Wrote RouteStorage: Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.175 . Memory (MB): peak = 3783.648 ; gain = 0.000
+Wrote Netlist Cache: Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.028 . Memory (MB): peak = 3783.648 ; gain = 0.000
+Wrote Device Cache: Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.035 . Memory (MB): peak = 3783.648 ; gain = 0.000
+Write Physdb Complete: Time (s): cpu = 00:00:01 ; elapsed = 00:00:00.958 . Memory (MB): peak = 3783.648 ; gain = 0.000
+INFO: [Common 17-1381] The checkpoint 'C:/ccp_all/reports/fft/post_route.dcp' has been generated.
+# set path [get_timing_paths -max_paths 1 -setup]
+# set wns [get_property SLACK $path]
+# set msg [format "periode %.3f ns, WNS %.3f ns, Fmax estimee %.1f MHz" $period $wns [expr {1000.0/($period-$wns)}]]
+# puts $msg
+periode 10.000 ns, WNS 6.384 ns, Fmax estimee 276.5 MHz
+# set fh [open $out/fmax.txt w]
+# puts $fh $msg
+# close $fh
+INFO: [Common 17-206] Exiting Vivado at Wed Dec 23 19:27:44 2026...
