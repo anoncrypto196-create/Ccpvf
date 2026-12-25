@@ -1,0 +1,51 @@
+Copyright 1986-2022 Xilinx, Inc. All Rights Reserved. Copyright 2022-2025 Advanced Micro Devices, Inc. All Rights Reserved.
+---------------------------------------------------------------------------------------------------------------------------------------------
+| Tool Version : Vivado v.2025.2 (win64) Build 6299465 Fri Nov 14 19:35:11 GMT 2025
+| Date         : Thu Dec 24 09:07:59 2026
+| Host         : Ptolemee running 64-bit major release  (build 9200)
+| Command      : report_utilization -hierarchical -file C:/Ccpvf_Vivado/vivado/reports/sign_5.00ns/utilization_hier.rpt
+| Design       : falcon_sign
+| Device       : xczu7ev-ffvc1156-2-e
+| Speed File   : -2
+| Design State : Routed
+---------------------------------------------------------------------------------------------------------------------------------------------
+
+Utilization Design Information
+
+Table of Contents
+-----------------
+1. Utilization by Hierarchy
+
+1. Utilization by Hierarchy
+---------------------------
+
++-----------------+--------------------+------------+------------+---------+------+-------+--------+--------+------+------------+
+|     Instance    |       Module       | Total LUTs | Logic LUTs | LUTRAMs | SRLs |  FFs  | RAMB36 | RAMB18 | URAM | DSP Blocks |
++-----------------+--------------------+------------+------------+---------+------+-------+--------+--------+------+------------+
+| falcon_sign     |              (top) |      31390 |      31115 |     128 |  147 | 19942 |     24 |      2 |    4 |        121 |
+|   (falcon_sign) |              (top) |        251 |        123 |     128 |    0 |  1585 |     16 |      2 |    0 |          0 |
+|   u_ffs         |         ffsampling |       5763 |       5697 |       0 |   66 |  4379 |      2 |      0 |    4 |         68 |
+|     (u_ffs)     |         ffsampling |       1030 |       1030 |       0 |    0 |  1065 |      2 |      0 |    4 |          0 |
+|     G_RJ.sam    |           samplerz |       1990 |       1990 |       0 |    0 |  1109 |      0 |      0 |    0 |         16 |
+|     bf          | fxp_butterfly_ki_3 |       2663 |       2597 |       0 |   66 |  2176 |      0 |      0 |    0 |         52 |
+|       (bf)      | fxp_butterfly_ki_3 |       2060 |       1994 |       0 |   66 |  1502 |      0 |      0 |    0 |          4 |
+|       c_im      |        combine7r_4 |        275 |        275 |       0 |    0 |   337 |      0 |      0 |    0 |          0 |
+|       c_re      |        combine7r_5 |        277 |        277 |       0 |    0 |   337 |      0 |      0 |    0 |          0 |
+|       m1        |     mul65_groups_6 |         64 |         64 |       0 |    0 |     0 |      0 |      0 |    0 |         16 |
+|     cur         |         ffs_cursor |         80 |         80 |       0 |    0 |    29 |      0 |      0 |    0 |          0 |
+|   u_fft         |           fft_core |       3834 |       3753 |       0 |   81 |  2498 |      6 |      0 |    0 |         52 |
+|     (u_fft)     |           fft_core |        576 |        561 |       0 |   15 |   323 |      6 |      0 |    0 |          0 |
+|     G_KI.bf     |   fxp_butterfly_ki |       3259 |       3193 |       0 |   66 |  2175 |      0 |      0 |    0 |         52 |
+|       (G_KI.bf) |   fxp_butterfly_ki |       2598 |       2532 |       0 |   66 |  1511 |      0 |      0 |    0 |          4 |
+|       c_im      |          combine7r |        306 |        306 |       0 |    0 |   332 |      0 |      0 |    0 |          0 |
+|       c_re      |        combine7r_0 |        304 |        304 |       0 |    0 |   332 |      0 |      0 |    0 |          0 |
+|       m1        |       mul65_groups |         64 |         64 |       0 |    0 |     0 |      0 |      0 |    0 |         16 |
+|   u_post        |          sig_post2 |        487 |        487 |       0 |    0 |   149 |      0 |      0 |    0 |          1 |
+|   u_sha         |       sha3_unit_m2 |      21059 |      21059 |       0 |    0 | 11331 |      0 |      0 |    0 |          0 |
+|     (u_sha)     |       sha3_unit_m2 |       5481 |       5481 |       0 |    0 |  3331 |      0 |      0 |    0 |          0 |
+|     kr0         |     keccak_round_m |       9472 |       9472 |       0 |    0 |  6400 |      0 |      0 |    0 |          0 |
+|     u_msk       |           mask_src |       6107 |       6107 |       0 |    0 |  1600 |      0 |      0 |    0 |          0 |
++-----------------+--------------------+------------+------------+---------+------+-------+--------+--------+------+------------+
+* Note: The sum of lower-level cells may be larger than their parent cells total, due to cross-hierarchy LUT combining
+
+

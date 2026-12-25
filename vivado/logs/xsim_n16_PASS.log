@@ -1,0 +1,117 @@
+#-----------------------------------------------------------
+# xsim v2025.2 (64-bit)
+# SW Build 6299465 on Fri Nov 14 19:35:11 GMT 2025
+# IP Build 6300035 on Fri Nov 14 10:48:45 MST 2025
+# SharedData Build 6298862 on Thu Nov 13 04:50:51 MST 2025
+# Start of session at: Thu Dec 24 01:42:38 2026
+# Process ID         : 24168
+# Current directory  : C:/ccp_sim
+# Command line       : xsim.exe -mode tcl -source {xsim.dir/sign3/xsim_script.tcl}
+# Log file           : C:/ccp_sim/xsim.log
+# Journal file       : C:/ccp_sim\xsim.jou
+# Running On         : Ptolemee
+# Platform           : Windows Server 2016 or Windows 10
+# Operating System   : 26300
+# Processor Detail   : AMD Ryzen 7 5700U with Radeon Graphics         
+# CPU Frequency      : 1797 MHz
+# CPU Physical cores : 8
+# CPU Logical cores  : 16
+# Host memory        : 16455 MB
+# Swap memory        : 17179 MB
+# Total Virtual      : 33635 MB
+# Available Virtual  : 20982 MB
+#-----------------------------------------------------------
+source xsim.dir/sign3/xsim_script.tcl
+# xsim {sign3} -testplusarg DIR=. -testplusarg MLEN=41 -autoloadwcfg -runall
+Time resolution is 1 ps
+run -all
+DECISION ffs_fail=0 norm_ok=1 comp_ok=1
+DONE ok=1 attempts=1 ovf=0 cycles=6123
+PHASE 0 50
+PHASE 1 195
+PHASE 2 9
+PHASE 3 55
+PHASE 4 128
+PHASE 5 5136
+PHASE 6 256
+PHASE 7 128
+PHASE 8 150
+PHASE 9 14
+SIG 0 34
+SIG 1 fd
+SIG 2 76
+SIG 3 a2
+SIG 4 12
+SIG 5 af
+SIG 6 bc
+SIG 7 e6
+SIG 8 45
+SIG 9 c3
+SIG 10 df
+SIG 11 f8
+SIG 12 f7
+SIG 13 99
+SIG 14 8d
+SIG 15 ae
+SIG 16 24
+SIG 17 0e
+SIG 18 0e
+SIG 19 76
+SIG 20 79
+SIG 21 68
+SIG 22 35
+SIG 23 e0
+SIG 24 cb
+SIG 25 9b
+SIG 26 8f
+SIG 27 83
+SIG 28 06
+SIG 29 63
+SIG 30 25
+SIG 31 ee
+SIG 32 f7
+SIG 33 d7
+SIG 34 79
+SIG 35 bf
+SIG 36 b1
+SIG 37 5e
+SIG 38 f6
+SIG 39 88
+SIG 40 7f
+SIG 41 37
+SIG 42 e6
+SIG 43 ec
+SIG 44 24
+SIG 45 92
+SIG 46 06
+SIG 47 79
+SIG 48 67
+SIG 49 48
+SIG 50 90
+SIG 51 98
+SIG 52 5a
+SIG 53 41
+SIG 54 7f
+SIG 55 c5
+SIG 56 3c
+SIG 57 86
+SIG 58 b5
+SIG 59 ac
+SIG 60 40
+SIG 61 00
+SIG 62 00
+SIG 63 00
+SIG 64 00
+SIG 65 00
+SIG 66 00
+SIG 67 00
+SIG 68 00
+SIG 69 00
+SIG 70 00
+SIG 71 00
+SIG 72 00
+RESULT bytes_bad=0 of 73
+PASS
+$finish called at time : 64280 ns : File "C:/ccp_sim/tb_sign.v" Line 55
+exit
+INFO: [Common 17-206] Exiting xsim at Thu Dec 24 01:42:40 2026...

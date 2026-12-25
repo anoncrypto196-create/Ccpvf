@@ -1,0 +1,1 @@
+period 5.000 ns, WNS 0.272 ns, estimate 1/(T-WNS) = 211.5 MHz

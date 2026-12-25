@@ -1,0 +1,28 @@
+--- RTL/fft_core.v
++++ vivado/rtl/fft_core.v
+@@ -130,6 +130,15 @@
+ 
+     always @(posedge clk) tw <= rom[twa_q];
+ 
++    // data registers without reset (separate block)
++    always @(posedge clk) begin
++        if (run) begin
++            dl_a[0] <= j_q;  dl_b[0] <= jh_q;
++            for (ii = 1; ii < PL; ii = ii + 1) begin dl_a[ii] <= dl_a[ii-1]; dl_b[ii] <= dl_b[ii-1]; end
++            if (bf_ov) begin wx <= {xr, xi}; wy <= {yr, yi}; end
++        end
++    end
++
+     always @(posedge clk or negedge rst_n) begin
+         if (!rst_n) begin
+             run <= 0; last <= 0; drain <= 0; s <= 0; k <= 0; gap <= 0; done <= 0; vs <= 0;
+@@ -141,9 +150,6 @@
+             if (run) begin
+                 vs[0] <= issue;
+                 for (ii = 1; ii < PL; ii = ii + 1) vs[ii] <= vs[ii-1];
+-                dl_a[0] <= j_q;  dl_b[0] <= jh_q;
+-                for (ii = 1; ii < PL; ii = ii + 1) begin dl_a[ii] <= dl_a[ii-1]; dl_b[ii] <= dl_b[ii-1]; end
+-                if (bf_ov) begin wx <= {xr, xi}; wy <= {yr, yi}; end
+                 if (gap != 0) gap <= gap - 1;
+                 if (issue) begin
+                     if (k == NB - 1) begin

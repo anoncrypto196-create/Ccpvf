@@ -1,3 +1,4 @@
+DECISION ffs_fail=0 norm_ok=1 comp_ok=1
 DONE ok=1 attempts=1 ovf=0 cycles=278628
 PHASE 0 50
 PHASE 1 1280
@@ -677,4 +678,4 @@ SIG 664 00
 SIG 665 00
 RESULT bytes_bad=0 of 666
 PASS
-- tb_sign.v:53: Verilog $finish
+- tb_sign.v:55: Verilog $finish

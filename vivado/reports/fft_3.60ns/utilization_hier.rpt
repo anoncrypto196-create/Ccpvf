@@ -1,0 +1,37 @@
+Copyright 1986-2022 Xilinx, Inc. All Rights Reserved. Copyright 2022-2025 Advanced Micro Devices, Inc. All Rights Reserved.
+---------------------------------------------------------------------------------------------------------------------------------------------
+| Tool Version : Vivado v.2025.2 (win64) Build 6299465 Fri Nov 14 19:35:11 GMT 2025
+| Date         : Thu Dec 24 08:33:20 2026
+| Host         : Ptolemee running 64-bit major release  (build 9200)
+| Command      : report_utilization -hierarchical -file C:/Ccpvf_Vivado/vivado/reports/fft_3.60ns/utilization_hier.rpt
+| Design       : fft_core
+| Device       : xczu7ev-ffvc1156-2-e
+| Speed File   : -2
+| Design State : Routed
+---------------------------------------------------------------------------------------------------------------------------------------------
+
+Utilization Design Information
+
+Table of Contents
+-----------------
+1. Utilization by Hierarchy
+
+1. Utilization by Hierarchy
+---------------------------
+
++---------------+------------------+------------+------------+---------+------+------+--------+--------+------+------------+
+|    Instance   |      Module      | Total LUTs | Logic LUTs | LUTRAMs | SRLs |  FFs | RAMB36 | RAMB18 | URAM | DSP Blocks |
++---------------+------------------+------------+------------+---------+------+------+--------+--------+------+------------+
+| fft_core      |            (top) |       3021 |       2941 |       0 |   80 | 2489 |      6 |      0 |    0 |         52 |
+|   (fft_core)  |            (top) |        437 |        422 |       0 |   15 |  321 |      6 |      0 |    0 |          0 |
+|   G_KI.bf     | fxp_butterfly_ki |       2584 |       2519 |       0 |   65 | 2168 |      0 |      0 |    0 |         52 |
+|     (G_KI.bf) | fxp_butterfly_ki |       1350 |       1285 |       0 |   65 | 1510 |      0 |      0 |    0 |          4 |
+|     c_im      |        combine7r |        306 |        306 |       0 |    0 |  329 |      0 |      0 |    0 |          0 |
+|     c_re      |      combine7r_0 |        306 |        306 |       0 |    0 |  329 |      0 |      0 |    0 |          0 |
+|     m1        |     mul65_groups |        366 |        366 |       0 |    0 |    0 |      0 |      0 |    0 |         16 |
+|     m2        |   mul65_groups_1 |        128 |        128 |       0 |    0 |    0 |      0 |      0 |    0 |         16 |
+|     m3        |   mul65_groups_2 |        128 |        128 |       0 |    0 |    0 |      0 |      0 |    0 |         16 |
++---------------+------------------+------------+------------+---------+------+------+--------+--------+------+------------+
+* Note: The sum of lower-level cells may be larger than their parent cells total, due to cross-hierarchy LUT combining
+
+

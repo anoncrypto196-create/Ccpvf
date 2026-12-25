@@ -1,0 +1,20 @@
+Verilator 5.020, loop sampler (CT=0), masked engine; tb_sign.v (sim/); RTL = unmodified RTL/ (original) or RTL/ + the four files of vivado/rtl/ (restructured)
+vector n  RTL          cycles  bytes_bad/total  result
+v16      16   original        6123  0/73           PASS
+v16      16   restructured    6123  0/73           PASS
+v64      64   original       29588  0/145          PASS
+v64      64   restructured   29588  0/145          PASS
+v512     512  original      278628  0/666          PASS
+v512     512  restructured  278628  0/666          PASS
+w512_2   512  original      274360  0/666          PASS
+w512_2   512  restructured  274360  0/666          PASS
+w512_3   512  original      278122  0/666          PASS
+w512_3   512  restructured  278122  0/666          PASS
+
+PQClean (pqcrypto 0.3.4, sim/verify_ref.py), signature taken from the RTL log:
+restructured v512: pk bytes 897 sig bytes 666 PQClean verify: True tampered signature rejected: True 
+original v512: pk bytes 897 sig bytes 666 PQClean verify: True tampered signature rejected: True 
+restructured w512_2: pk bytes 897 sig bytes 666 PQClean verify: True tampered signature rejected: True 
+original w512_2: pk bytes 897 sig bytes 666 PQClean verify: True tampered signature rejected: True 
+restructured w512_3: pk bytes 897 sig bytes 666 PQClean verify: True tampered signature rejected: True 
+original w512_3: pk bytes 897 sig bytes 666 PQClean verify: True tampered signature rejected: True 

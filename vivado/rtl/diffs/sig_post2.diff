@@ -1,0 +1,18 @@
+--- RTL/sig_post2.v
++++ vivado/rtl/sig_post2.v
+@@ -28,7 +28,6 @@
+     localparam [1:0] S_IN = 0, S_DR = 1, S_FL = 2, S_FIN = 3;
+     reg [1:0]  fsm;
+     assign in_ready = (fsm == S_IN);
+-    assign ob_cnt   = cnt;
+ 
+     wire signed [64:0] r  = {s_raw[63], s_raw} + (65'sd1 <<< (SH-1));
+     wire signed [64:0] v  = r >>> SH;
+@@ -44,6 +43,7 @@
+     wire [31:0] sq  = w * w;
+ 
+     reg [47:0] buf_r;  reg [6:0] bl;  reg [15:0] cnt;  reg [47:0] acc;
++    assign ob_cnt   = cnt;
+     reg big_seen, comp_bad, pend_last;
+     reg [1:0] dc;                                           // drain slot counter (fixed latency)
+     wire [47:0] buf_n = (buf_r << cl) | {24'd0, cw};
